@@ -1,0 +1,15 @@
+# Cloudflare Pages response headers
+# Content-hashed build output (JS/CSS/images emitted by Vite): safe to cache forever.
+/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Un-hashed public images (banners, catalog previews): cache, but revalidate daily.
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# The HTML shell must always be fresh so new deploys are picked up immediately.
+/index.html
+  Cache-Control: no-cache

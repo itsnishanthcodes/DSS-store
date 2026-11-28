@@ -1,0 +1,7 @@
+name = "dss-textiles-image-cdn"
+main = "src/index.js"
+compatibility_date = "2024-04-01"
+
+[vars]
+SUPABASE_STORAGE_HOST = "vjqlwzcwhjggttmrwuae.supabase.co"
+DEFAULT_CACHE_MAX_AGE = "31536000" # 1 year cache at Cloudflare Edge

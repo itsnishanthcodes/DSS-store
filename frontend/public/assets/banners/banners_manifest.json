@@ -1,0 +1,71 @@
+{
+  "total": 6,
+  "banners": [
+    {
+      "category": "hero",
+      "filename": "banner-festive-16x9.webp",
+      "url": "/assets/banners/dss/banner-festive-16x9.webp",
+      "aspect": "16x9",
+      "dimensions": "1920x1080",
+      "template": "editorial_campaign",
+      "title": "THE FESTIVE EDIT",
+      "eyebrow": "SILK SAREES \u00b7 KURTA SETS \u00b7 PATTU PAVADAI",
+      "cta": "SHOP FESTIVE"
+    },
+    {
+      "category": "hero",
+      "filename": "banner-festive-21x9.webp",
+      "url": "/assets/banners/dss/banner-festive-21x9.webp",
+      "aspect": "21x9",
+      "dimensions": "2100x900",
+      "template": "editorial_campaign",
+      "title": "THE FESTIVE EDIT",
+      "eyebrow": "SILK SAREES \u00b7 KURTA SETS \u00b7 PATTU PAVADAI",
+      "cta": "SHOP FESTIVE"
+    },
+    {
+      "category": "mobile",
+      "filename": "banner-festive-4x5.webp",
+      "url": "/assets/banners/dss/banner-festive-4x5.webp",
+      "aspect": "4x5",
+      "dimensions": "1080x1350",
+      "template": "editorial_campaign",
+      "title": "THE FESTIVE EDIT",
+      "eyebrow": "SILK SAREES \u00b7 KURTA SETS \u00b7 PATTU PAVADAI",
+      "cta": "SHOP FESTIVE"
+    },
+    {
+      "category": "hero",
+      "filename": "banner-family-16x9.webp",
+      "url": "/assets/banners/dss/banner-family-16x9.webp",
+      "aspect": "16x9",
+      "dimensions": "1920x1080",
+      "template": "editorial_campaign",
+      "title": "ONE STORE FOR THE FAMILY",
+      "eyebrow": "MEN \u00b7 WOMEN \u00b7 KIDS",
+      "cta": "SHOP NEW ARRIVALS"
+    },
+    {
+      "category": "hero",
+      "filename": "banner-family-21x9.webp",
+      "url": "/assets/banners/dss/banner-family-21x9.webp",
+      "aspect": "21x9",
+      "dimensions": "2100x900",
+      "template": "editorial_campaign",
+      "title": "ONE STORE FOR THE FAMILY",
+      "eyebrow": "MEN \u00b7 WOMEN \u00b7 KIDS",
+      "cta": "SHOP NEW ARRIVALS"
+    },
+    {
+      "category": "mobile",
+      "filename": "banner-family-4x5.webp",
+      "url": "/assets/banners/dss/banner-family-4x5.webp",
+      "aspect": "4x5",
+      "dimensions": "1080x1350",
+      "template": "editorial_campaign",
+      "title": "ONE STORE FOR THE FAMILY",
+      "eyebrow": "MEN \u00b7 WOMEN \u00b7 KIDS",
+      "cta": "SHOP NEW ARRIVALS"
+    }
+  ]
+}
