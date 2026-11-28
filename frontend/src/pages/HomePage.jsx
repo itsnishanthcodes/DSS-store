@@ -523,13 +523,13 @@ function Occasions({ navigate }) {
         <div className="ds-occ6">
           {OCCASIONS.map((o, i) => (
             <button type="button" key={o.id} className="ds-occ6__card ds-reveal" style={{ transitionDelay: `${(i % 3) * 0.08}s` }} onClick={() => navigate(...o.to)}>
-              <span className="ds-arch ds-occ6__img">
-                <img src={o.img} alt="" loading="lazy" />
-              </span>
-              <b>{o.name}</b>
-              <small>{o.line}</small>
-              <span className="ds-occ6__go">
-                Shop <ArrowRight size={16} />
+              <img src={o.img} alt="" loading="lazy" />
+              <span className="ds-occ6__body">
+                <b>{o.name}</b>
+                <small>{o.line}</small>
+                <span className="ds-occ6__go">
+                  Shop the look <ArrowRight size={16} />
+                </span>
               </span>
             </button>
           ))}
