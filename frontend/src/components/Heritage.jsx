@@ -66,8 +66,6 @@ export function SectionTitle({ ta, kicker, title, script, children, center = fal
         {(ta || kicker) && (
           <p className="ds-eyebrow">
             <KolamMark size={26} />
-            {ta && <span className="ds-ta">{ta}</span>}
-            {ta && kicker && <i aria-hidden="true">·</i>}
             {kicker && <span>{kicker}</span>}
           </p>
         )}
@@ -88,8 +86,6 @@ export function PageHeader({ ta, kicker, title, script, sub, crumbs, children })
           {crumbs && <nav className="ds-crumbs" aria-label="Breadcrumb">{crumbs}</nav>}
           <p className="ds-eyebrow">
             <KolamMark size={26} />
-            {ta && <span className="ds-ta">{ta}</span>}
-            {ta && kicker && <i aria-hidden="true">·</i>}
             {kicker && <span>{kicker}</span>}
           </p>
           <h1 className="ds-h1 ds-phead__title">

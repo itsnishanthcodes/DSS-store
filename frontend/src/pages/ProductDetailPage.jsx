@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TempleBorder, KolamMark } from '../components/Heritage';
-import { TA, weaveFor } from '../lib/heritage';
+import { weaveFor } from '../lib/heritage';
 import { 
   Heart, 
   Star, 
@@ -549,8 +549,6 @@ export default function ProductDetailPage({ productHandle }) {
             <div className="ds-pdp-weave__tx">
               <p className="ds-eyebrow">
                 <KolamMark size={26} className="is-in" />
-                <span className="ds-ta">{weave.ta}</span>
-                <i aria-hidden="true">·</i>
                 <span>About this weave</span>
               </p>
               <h2 className="ds-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 46px)' }}>
@@ -671,8 +669,6 @@ export default function ProductDetailPage({ productHandle }) {
           <div className="flex items-center justify-between mb-6">
             <div>
               <p className="ds-eyebrow" style={{ margin: '0 0 6px' }}>
-                <span className="ds-ta">{TA.family}</span>
-                <i aria-hidden="true">·</i>
                 <span>Matching for everyone</span>
               </p>
               <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">

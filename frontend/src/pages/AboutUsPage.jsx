@@ -3,14 +3,14 @@ import { ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { DEPARTMENTS, deptColor } from '../lib/departments';
 import { PageHeader, SectionTitle, TempleBorder, KolamMark } from '../components/Heritage';
-import { TA, DEPT_TA, WEAVES } from '../lib/heritage';
+import { WEAVES } from '../lib/heritage';
 import '../styles/home.css';
 
 const VALUES = [
-  ['நேர்மை', 'Honesty', 'Fair prices, bought straight from weavers and mills. What you see is what reaches your home.'],
-  ['தரம்', 'Quality', 'Every saree, shirt and frock is checked for weave, colour and stitching before it is packed.'],
-  ['குடும்பம்', 'Family', 'Men, women and kids shop together, from a newborn jhabla to a wedding silk.'],
-  ['கைத்தறி', 'Handloom', 'We keep handloom cottons and silks on our shelves so the weavers keep weaving.'],
+  ['Honesty', 'Fair prices, bought straight from weavers and mills. What you see is what reaches your home.'],
+  ['Quality', 'Every saree, shirt and frock is checked for weave, colour and stitching before it is packed.'],
+  ['Family', 'Men, women and kids shop together, from a newborn jhabla to a wedding silk.'],
+  ['Handloom', 'We keep handloom cottons and silks on our shelves so the weavers keep weaving.'],
 ];
 
 const JOURNEY = [
@@ -25,7 +25,6 @@ export default function AboutUsPage() {
   return (
     <div>
       <PageHeader
-        ta={TA.story}
         kicker="The DSS story"
         title="A family textile shop,"
         script="now online"
@@ -52,11 +51,10 @@ export default function AboutUsPage() {
             <img src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
           </div>
           <div className="ds-reveal">
-            <SectionTitle ta={TA.tradition} kicker="Our emblem" title="What our seal" script="says" />
+            <SectionTitle kicker="Our emblem" title="What our seal" script="says" />
             <p className="ds-lead" style={{ marginTop: -8 }}>
-              The red script reads DSS. Around it, the store's name is written in Tamil,{' '}
-              <span className="ds-ta">துபாய் சுந்தர் இராசிபுரம்</span>, inside a ring that recalls the temple border woven
-              into a silk saree. It is the mark that goes on every bag that leaves our counter.
+              The red script reads DSS. Around it, the store's full name, Dubai Sundar Rasipuram, sits inside a ring that
+              recalls the temple border woven into a silk saree. It is the mark that goes on every bag that leaves our counter.
             </p>
           </div>
         </div>
@@ -66,11 +64,11 @@ export default function AboutUsPage() {
 
       <section className="ds-band">
         <div className="ds-wrap">
-          <SectionTitle ta="மதிப்புகள்" kicker="What we stand for" title="Four words we" script="live by" center />
+          <SectionTitle kicker="What we stand for" title="Four words we" script="live by" center />
           <div className="ds-promise" style={{ marginTop: 10 }}>
-            {VALUES.map(([ta, t, d]) => (
+            {VALUES.map(([t, d], i) => (
               <div key={t} className="ds-promise__item ds-reveal">
-                <span className="ds-promise__icon ds-ta" style={{ fontSize: 15, width: 'auto', padding: '0 14px', borderRadius: 999 }}>{ta}</span>
+                <span className="ds-promise__icon" style={{ fontFamily: 'var(--ds-font-display)', fontSize: 20 }}>{String(i + 1).padStart(2, '0')}</span>
                 <b>{t}</b>
                 <span>{d}</span>
               </div>
@@ -84,8 +82,6 @@ export default function AboutUsPage() {
         <div className="ds-wrap" style={{ paddingBlock: 'clamp(50px, 7vw, 100px)' }}>
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)' }}>
             <KolamMark size={26} className="is-in" />
-            <span className="ds-ta">{TA.weave}</span>
-            <i aria-hidden="true">·</i>
             <span>Loom to doorstep</span>
           </p>
           <h2 className="ds-h2">
@@ -106,7 +102,6 @@ export default function AboutUsPage() {
                 <img src={w.img} alt="" loading="lazy" />
                 <span>
                   <b>{w.name}</b>
-                  <small className="ds-ta">{w.ta}</small>
                 </span>
               </button>
             ))}
@@ -117,11 +112,10 @@ export default function AboutUsPage() {
 
       <section className="ds-band">
         <div className="ds-wrap">
-          <SectionTitle ta={TA.family} kicker="Three departments" title="One store for" script="every generation" />
+          <SectionTitle kicker="Three departments" title="One store for" script="every generation" />
           <div className="ds-occ" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))' }}>
             {DEPARTMENTS.map((d) => (
               <button type="button" key={d.id} className="ds-reveal" style={{ '--c': deptColor(d.id) }} onClick={() => navigate('department', d.id)}>
-                <span className="ds-occ__ta ds-ta">{DEPT_TA[d.id]}</span>
                 <b>{d.name} →</b>
                 <span>{d.blurb}</span>
               </button>

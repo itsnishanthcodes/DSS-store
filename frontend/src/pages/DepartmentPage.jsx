@@ -4,19 +4,9 @@ import { useShop } from '../context/ShopContext';
 import ProductCard from '../components/ProductCard';
 import { categoriesForDepartment, deptColor, getDepartment, productDepartment, SIZE_PRESETS } from '../lib/departments';
 import { TempleBorder, Toran, KolamMark, SectionTitle } from '../components/Heritage';
-import { DEPT_TA } from '../lib/heritage';
 import '../styles/home.css';
 
 const OCC_NOTES = ['Under ₹999', 'Smart and easy', 'Bright and rich', 'Silk and zari'];
-const OCC_TA = {
-  'Daily wear': 'தினமும்',
-  Office: 'அலுவலகம்',
-  Festive: 'விழா',
-  Wedding: 'திருமணம்',
-  Play: 'விளையாட்டு',
-  School: 'பள்ளி',
-  Birthday: 'பிறந்தநாள்',
-};
 const KID_TABS = [
   { id: 'all', name: 'All kids' },
   { id: 'girls', name: 'Girls', cats: ['girls-frocks', 'kids-ethnic'] },
@@ -53,7 +43,7 @@ export default function DepartmentPage({ departmentId }) {
     <div style={{ '--c': deptColor(dept.id) }}>
       <section className="ds-dhero ds-dhero--heritage">
         <Toran count={19} />
-        <span className="ds-dhero__ta ds-ta" aria-hidden="true">{DEPT_TA[dept.id]}</span>
+        <span className="ds-dhero__ta" aria-hidden="true">{dept.name}</span>
         <div className="ds-wrap ds-dhero__in">
           <div className="ds-reveal">
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, opacity: 0.85 }}>
@@ -64,8 +54,6 @@ export default function DepartmentPage({ departmentId }) {
             </p>
             <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)', marginTop: 16 }}>
               <KolamMark size={26} className="is-in" />
-              <span className="ds-ta" style={{ color: '#fff' }}>{DEPT_TA[dept.id]}</span>
-              <i aria-hidden="true">·</i>
               <span>DSS {dept.name}</span>
             </p>
             <h1 className="ds-h1">{dept.name}</h1>
@@ -99,7 +87,7 @@ export default function DepartmentPage({ departmentId }) {
 
       <section className="ds-band" style={{ paddingBottom: 20 }}>
         <div className="ds-wrap">
-          <SectionTitle ta="வகைகள்" kicker={`${dept.name} categories`} title="Shop by" script="category" />
+          <SectionTitle kicker={`${dept.name} categories`} title="Shop by" script="category" />
           <div className="ds-catrow">
             {cats.map((c) => (
               <button type="button" key={c.slug} className="ds-blob" onClick={() => navigate('collection', c.slug)}>
@@ -114,11 +102,10 @@ export default function DepartmentPage({ departmentId }) {
 
       <section className="ds-band" style={{ paddingTop: 20 }}>
         <div className="ds-wrap">
-          <SectionTitle ta="சந்தர்ப்பம்" kicker="Dress for the day" title="Shop by" script="occasion" />
+          <SectionTitle kicker="Dress for the day" title="Shop by" script="occasion" />
           <div className="ds-occ">
             {dept.occasions.map((o, i) => (
               <button type="button" key={o} className="ds-reveal" onClick={() => navigate('collection', occasionTarget(i))}>
-                <span className="ds-occ__ta ds-ta">{OCC_TA[o]}</span>
                 <b>{o} →</b>
                 <span>{OCC_NOTES[i]}</span>
               </button>

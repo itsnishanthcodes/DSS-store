@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { TempleBorder, KolamMark } from '../components/Heritage';
-import { TA } from '../lib/heritage';
 import { 
   ShieldCheck, 
   Truck, 
@@ -586,8 +585,6 @@ export default function CheckoutPage() {
           </button>
           <p className="ds-eyebrow" style={{ margin: '4px 0 8px' }}>
             <KolamMark size={24} className="is-in" />
-            <span className="ds-ta">{TA.checkout}</span>
-            <i aria-hidden="true">·</i>
             <span>Secure checkout</span>
           </p>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 flex items-center gap-2">

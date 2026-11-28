@@ -1,39 +1,11 @@
-// Cultural content for the storefront: Tamil labels, life occasions, weave guide,
+// Cultural content for the storefront: life occasions, weave guide,
 // the Tamil festival calendar and silk care. Edit freely; every section reads from here.
 
-export const TA = {
-  welcome: 'வணக்கம்',
-  men: 'ஆண்கள்',
-  women: 'பெண்கள்',
-  kids: 'குழந்தைகள்',
-  silk: 'பட்டு',
-  cotton: 'பருத்தி',
-  handloom: 'கைத்தறி',
-  weave: 'நெசவு',
-  family: 'குடும்பம்',
-  festival: 'விழா',
-  occasions: 'சுப நிகழ்ச்சிகள்',
-  tradition: 'பாரம்பரியம்',
-  care: 'பராமரிப்பு',
-  promise: 'வாக்குறுதி',
-  come: 'வாங்க',
-  thanks: 'நன்றி, மீண்டும் வருக',
-  bag: 'உங்கள் பை',
-  saved: 'பிடித்தவை',
-  track: 'உங்கள் ஆர்டர்',
-  checkout: 'பணம் செலுத்த',
-  collection: 'தொகுப்பு',
-  story: 'எங்கள் கதை',
-  new: 'புதியவை',
-};
-
-export const DEPT_TA = { men: TA.men, women: TA.women, kids: TA.kids };
 
 /* Life's auspicious moments: what families come to a textile shop for */
 export const OCCASIONS = [
   {
     id: 'wedding',
-    ta: 'திருமணம்',
     name: 'Wedding',
     line: 'Kanchipuram silk for the bride, kara veshti and silk kurta for the groom.',
     img: '/seed/banarasi-bridal-saree.webp',
@@ -41,7 +13,6 @@ export const OCCASIONS = [
   },
   {
     id: 'seemantham',
-    ta: 'சீமந்தம்',
     name: 'Seemantham',
     line: 'Soft, light silks for the mother-to-be, in auspicious greens and pinks.',
     img: '/seed/organza-floral-saree.webp',
@@ -49,7 +20,6 @@ export const OCCASIONS = [
   },
   {
     id: 'naming',
-    ta: 'பெயர் சூட்டு விழா',
     name: 'Naming ceremony',
     line: 'Muslin jhablas and soft cotton sets, gentle on newborn skin.',
     img: '/seed/newborn-jhabla-set.webp',
@@ -57,7 +27,6 @@ export const OCCASIONS = [
   },
   {
     id: 'pongal',
-    ta: 'பொங்கல்',
     name: 'Pongal',
     line: 'New veshtis, cotton sarees and pattu pavadai for the harvest morning.',
     img: '/seed/silk-pattu-pavadai.webp',
@@ -65,7 +34,6 @@ export const OCCASIONS = [
   },
   {
     id: 'deepavali',
-    ta: 'தீபாவளி',
     name: 'Deepavali',
     line: 'New clothes for everyone at home, from grandparents to the little ones.',
     img: '/seed/silk-blend-wedding-kurta.webp',
@@ -73,7 +41,6 @@ export const OCCASIONS = [
   },
   {
     id: 'kovil',
-    ta: 'கோவில்',
     name: 'Temple visit',
     line: 'Gold-border veshtis with angavastram and simple cotton sarees.',
     img: '/seed/gold-border-cotton-veshti.webp',
@@ -86,7 +53,6 @@ export const WEAVES = [
   {
     id: 'kanchipuram',
     name: 'Kanchipuram silk',
-    ta: 'காஞ்சிபுரம் பட்டு',
     from: 'Kanchipuram, Tamil Nadu',
     img: '/seed/kanchipuram-silk-saree-fabric.webp',
     feel: 'Heavy mulberry silk woven with zari. The border and body are often woven separately and interlocked by hand.',
@@ -98,7 +64,6 @@ export const WEAVES = [
   {
     id: 'chettinad',
     name: 'Chettinad cotton',
-    ta: 'செட்டிநாடு பருத்தி',
     from: 'Karaikudi, Tamil Nadu',
     img: '/seed/soft-cotton-daily-saree-fabric.webp',
     feel: 'Crisp, breathable cotton in bold checks and stripes with contrast borders.',
@@ -110,7 +75,6 @@ export const WEAVES = [
   {
     id: 'banarasi',
     name: 'Banarasi silk',
-    ta: 'பனாரசி பட்டு',
     from: 'Varanasi, Uttar Pradesh',
     img: '/seed/banarasi-bridal-saree-fabric.webp',
     feel: 'Rich brocade with gold and silver zari motifs that sit raised on the silk.',
@@ -122,7 +86,6 @@ export const WEAVES = [
   {
     id: 'chanderi',
     name: 'Chanderi',
-    ta: 'சந்தேரி',
     from: 'Chanderi, Madhya Pradesh',
     img: '/seed/chanderi-lehenga-set-fabric.webp',
     feel: 'Light, sheer silk-cotton with a soft shine and small woven buttis.',
@@ -134,7 +97,6 @@ export const WEAVES = [
   {
     id: 'handloom',
     name: 'Handloom cotton',
-    ta: 'கைத்தறி பருத்தி',
     from: 'Weaving clusters across Tamil Nadu',
     img: '/seed/indigo-handloom-shirt-fabric.webp',
     feel: 'Woven on hand-operated looms, so every piece has small, honest irregularities.',
@@ -146,7 +108,6 @@ export const WEAVES = [
   {
     id: 'organza',
     name: 'Organza',
-    ta: 'ஆர்கன்சா',
     from: 'Modern looms',
     img: '/seed/organza-floral-saree-fabric.webp',
     feel: 'Sheer and crisp, holds its shape and takes delicate floral prints beautifully.',
@@ -164,12 +125,12 @@ export function weaveFor(product) {
 
 /* Tamil festival calendar, mapped to the usual Gregorian months (0 = January) */
 export const FESTIVALS = [
-  { ta: 'தை', month: 'Thai', when: 'Jan to Feb', name: 'Pongal', note: 'New veshtis and sarees for the harvest festival. Wedding season begins.', months: [0, 1] },
-  { ta: 'சித்திரை', month: 'Chithirai', when: 'Apr to May', name: 'Tamil New Year', note: 'Fresh cottons and silks to start the year.', months: [3, 4] },
-  { ta: 'ஆடி', month: 'Aadi', when: 'Jul to Aug', name: 'Aadi offers', note: 'The season for the best prices on sarees and dress materials.', months: [6] },
-  { ta: 'ஆவணி', month: 'Aavani', when: 'Aug to Sep', name: 'Wedding muhurtham', note: 'Bridal silks, veshti sets and family matching colours.', months: [7, 8] },
-  { ta: 'ஐப்பசி', month: 'Aippasi', when: 'Oct to Nov', name: 'Deepavali', note: 'New clothes for the whole family.', months: [9] },
-  { ta: 'கார்த்திகை', month: 'Karthigai', when: 'Nov to Dec', name: 'Karthigai Deepam', note: 'Silk for the lamp festival and the winter weddings.', months: [10, 11] },
+  { month: 'Thai', when: 'Jan to Feb', name: 'Pongal', note: 'New veshtis and sarees for the harvest festival. Wedding season begins.', months: [0, 1] },
+  { month: 'Chithirai', when: 'Apr to May', name: 'Tamil New Year', note: 'Fresh cottons and silks to start the year.', months: [3, 4] },
+  { month: 'Aadi', when: 'Jul to Aug', name: 'Aadi offers', note: 'The season for the best prices on sarees and dress materials.', months: [6] },
+  { month: 'Aavani', when: 'Aug to Sep', name: 'Wedding muhurtham', note: 'Bridal silks, veshti sets and family matching colours.', months: [7, 8] },
+  { month: 'Aippasi', when: 'Oct to Nov', name: 'Deepavali', note: 'New clothes for the whole family.', months: [9] },
+  { month: 'Karthigai', when: 'Nov to Dec', name: 'Karthigai Deepam', note: 'Silk for the lamp festival and the winter weddings.', months: [10, 11] },
 ];
 
 export function currentFestivalIndex(date = new Date()) {

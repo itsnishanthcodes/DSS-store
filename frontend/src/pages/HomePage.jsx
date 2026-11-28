@@ -8,7 +8,7 @@ import { API_BASE } from '../config/api';
 import ProductCard from '../components/ProductCard';
 import { DEPARTMENTS, productDepartment, deptColor, getDepartment } from '../lib/departments';
 import { SectionTitle, TempleBorder, Toran, KolamMark } from '../components/Heritage';
-import { TA, DEPT_TA, OCCASIONS, WEAVES, FESTIVALS, SILK_CARE, currentFestivalIndex } from '../lib/heritage';
+import { OCCASIONS, WEAVES, FESTIVALS, SILK_CARE, currentFestivalIndex } from '../lib/heritage';
 import '../styles/home.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,7 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-const FABRICS = ['Kanchipuram silk', 'பட்டு', 'Chettinad cotton', 'கைத்தறி', 'Banarasi', 'Chanderi', 'பருத்தி', 'Linen', 'Organza', 'Muslin', 'நெசவு', 'Khadi'];
+const FABRICS = ['Kanchipuram silk', 'Pure cotton', 'Chettinad cotton', 'Handloom', 'Banarasi', 'Chanderi', 'Mulberry silk', 'Linen', 'Organza', 'Muslin', 'Zari', 'Khadi'];
 
 const DOORS = [
   { id: 'men', art: '/seed/indigo-handloom-shirt.webp', line: 'Shirts, kurtas, veshtis' },
@@ -49,7 +49,7 @@ function SplitTitle({ lines, className = 'ds-h1', as: Tag = 'h1' }) {
 
 function SectionHead({ ta, kicker, title, script, children, center }) {
   return (
-    <SectionTitle ta={ta} kicker={kicker} title={title} script={script} center={center}>
+    <SectionTitle kicker={kicker} title={title} script={script} center={center}>
       {children}
     </SectionTitle>
   );
@@ -88,8 +88,6 @@ function Hero({ productCount, navigate }) {
           <div>
             <p className="ds-eyebrow ds-reveal">
               <KolamMark size={28} />
-              <span className="ds-ta">{TA.welcome}</span>
-              <i aria-hidden="true">·</i>
               <span>DSS Dubai Sundar, Rasipuram</span>
             </p>
             <SplitTitle lines={[<>Woven for every</>, <span className="ds-script" key="g">generation</span>]} />
@@ -122,7 +120,6 @@ function Hero({ productCount, navigate }) {
               <button type="button" key={d.id} className="ds-door" style={{ '--c': deptColor(d.id) }} onClick={() => navigate('department', d.id)}>
                 <span className="ds-door__ring" />
                 <img className="ds-door__art" src={d.art} alt="" />
-                <span className="ds-door__ta ds-ta">{DEPT_TA[d.id]}</span>
                 <span className="ds-door__name">{dep.name}</span>
                 <span className="ds-door__row">
                   {d.line}
@@ -144,10 +141,10 @@ function Walkthrough({ navigate }) {
   const root = useRef(null);
   const [step, setStep] = useState(0);
   const steps = [
-    ['நூல்', 'Thread', 'Cotton and silk yarn, dyed in deep traditional colours.'],
-    ['நெசவு', 'Weave', 'Warp and weft cross on the loom, line by line.'],
-    ['தையல்', 'Tailoring', 'The cloth becomes a shirt, a saree and a frock.'],
-    ['குடும்பம்', 'Family', 'Every generation finds its piece at DSS.'],
+    ['Thread', 'Cotton and silk yarn, dyed in deep traditional colours.'],
+    ['Weave', 'Warp and weft cross on the loom, line by line.'],
+    ['Tailoring', 'The cloth becomes a shirt, a saree and a frock.'],
+    ['Family', 'Every generation finds its piece at DSS.'],
   ];
 
   const weave = useMemo(() => {
@@ -208,8 +205,6 @@ function Walkthrough({ navigate }) {
         <div>
           <p className="ds-eyebrow" style={{ margin: 0 }}>
             <KolamMark size={26} className="is-in" />
-            <span className="ds-ta">{TA.weave}</span>
-            <i aria-hidden="true">·</i>
             <span>From the loom</span>
           </p>
           <h2 className="ds-h2" style={{ marginTop: 8 }}>
@@ -217,10 +212,10 @@ function Walkthrough({ navigate }) {
             to <span className="ds-script">wardrobe</span>
           </h2>
           <ol className="ds-walk__steps">
-            {steps.map(([ta, t, d], i) => (
+            {steps.map(([t, d], i) => (
               <li key={t} className={step === i ? 'is-on' : ''}>
                 <b>
-                  <em className="ds-ta">{ta}</em> {t}
+                  {t}
                 </b>
                 <span>{d}</span>
               </li>
@@ -333,7 +328,7 @@ function CurvyCategories({ collections, navigate }) {
   return (
     <section className="ds-band">
       <div className="ds-wrap">
-        <SectionHead ta={TA.collection} kicker="Follow the thread" title="Shop by" script="category">
+        <SectionHead kicker="Follow the thread" title="Shop by" script="category">
           <button type="button" className="ds-btn ds-btn--ghost" onClick={() => navigate('collection', 'all')}>
             All categories <ArrowRight />
           </button>
@@ -394,7 +389,7 @@ function ArcCarousel({ items, navigate }) {
   return (
     <section className="ds-band" style={{ paddingBottom: 0 }}>
       <div className="ds-wrap">
-        <SectionHead ta={TA.silk} kicker="DSS signatures" title="Woven to be" script="remembered">
+        <SectionHead kicker="DSS signatures" title="Woven to be" script="remembered">
           <div className="ds-arc__nav">
             <button type="button" aria-label="Previous" onClick={() => nudge(-1)}>
               <ChevronLeft />
@@ -444,9 +439,7 @@ function FestiveBand({ items, navigate }) {
         <div className="ds-reveal">
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)' }}>
             <KolamMark size={26} className="is-in" />
-            <span className="ds-ta">{TA.festival}</span>
-            <i aria-hidden="true">·</i>
-            <span>The Tamil year at DSS</span>
+            <span>Festivals through the year</span>
           </p>
           <h2 className="ds-h2">
             A season for <span className="ds-script">every silk</span>
@@ -455,7 +448,7 @@ function FestiveBand({ items, navigate }) {
             {FESTIVALS.map((f, i) => (
               <li key={f.month} className={i === nowIdx ? 'is-now' : ''}>
                 <span className="ds-cal__m">
-                  <b className="ds-ta">{f.ta}</b>
+                  <b>{f.month}</b>
                   <small>{f.when}</small>
                 </span>
                 <span className="ds-cal__t">
@@ -523,7 +516,7 @@ function Occasions({ navigate }) {
   return (
     <section className="ds-band ds-occasions">
       <div className="ds-wrap">
-        <SectionHead ta={TA.occasions} kicker="Dressed for life's moments" title="For every" script="occasion" center />
+        <SectionHead kicker="Dressed for life's moments" title="For every" script="occasion" center />
         <p className="ds-lead ds-reveal" style={{ margin: '-6px auto 34px', textAlign: 'center' }}>
           Families come to us for the days they will remember. Here is what we keep ready for each one.
         </p>
@@ -533,7 +526,6 @@ function Occasions({ navigate }) {
               <span className="ds-arch ds-occ6__img">
                 <img src={o.img} alt="" loading="lazy" />
               </span>
-              <span className="ds-occ6__ta ds-ta">{o.ta}</span>
               <b>{o.name}</b>
               <small>{o.line}</small>
               <span className="ds-occ6__go">
@@ -554,7 +546,7 @@ function WeaveGuide({ navigate }) {
   return (
     <section className="ds-band ds-weaves">
       <div className="ds-wrap">
-        <SectionHead ta="நெசவு வகைகள்" kicker="Know your weave" title="The story in" script="every thread" />
+        <SectionHead kicker="Know your weave" title="The story in" script="every thread" />
         <div className="ds-weaves__grid">
           <div className="ds-weaves__list" role="tablist" aria-label="Weaves">
             {WEAVES.map((x, i) => (
@@ -562,7 +554,6 @@ function WeaveGuide({ navigate }) {
                 <span className="ds-weaves__no">{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   <b>{x.name}</b>
-                  <small className="ds-ta">{x.ta}</small>
                 </span>
               </button>
             ))}
@@ -598,22 +589,21 @@ function WeaveGuide({ navigate }) {
 
 /* ---------- Our promise ---------- */
 const PROMISES = [
-  [Banknote, 'நேர்மை', 'Honest prices', 'Bought straight from weavers and mills. Cash on delivery across India.'],
-  [RefreshCw, 'மாற்றம்', '7-day exchange', 'Wrong size? We pick it up from your doorstep.'],
-  [Truck, 'விரைவு', 'Ships in a day', 'Packed in Rasipuram, at your door in 1 to 5 days.'],
-  [Ruler, 'அளவு', 'Every age, every size', 'From a newborn jhabla to 3XL, with a size chart on every piece.'],
+  [Banknote, 'Honest prices', 'Bought straight from weavers and mills. Cash on delivery across India.'],
+  [RefreshCw, '7-day exchange', 'Wrong size? We pick it up from your doorstep.'],
+  [Truck, 'Ships in a day', 'Packed in Rasipuram, at your door in 1 to 5 days.'],
+  [Ruler, 'Every age, every size', 'From a newborn jhabla to 3XL, with a size chart on every piece.'],
 ];
 
 function PromiseRow() {
   return (
     <section className="ds-band" style={{ paddingTop: 0 }}>
       <div className="ds-wrap ds-promise">
-        {PROMISES.map(([Icon, ta, t, d]) => (
+        {PROMISES.map(([Icon, t, d]) => (
           <div key={t} className="ds-promise__item ds-reveal">
             <span className="ds-promise__icon">
               <Icon size={22} />
             </span>
-            <small className="ds-ta">{ta}</small>
             <b>{t}</b>
             <span>{d}</span>
           </div>
@@ -634,16 +624,14 @@ function Heritage({ navigate }) {
             <img src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
           </div>
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)', justifyContent: 'center' }}>
-            <span className="ds-ta">{TA.tradition}</span>
-            <i aria-hidden="true">·</i>
             <span>Our emblem</span>
           </p>
           <h2 className="ds-h2">
             A name you can <span className="ds-script">trust</span>
           </h2>
           <p>
-            Our seal carries the store's name in Tamil, <span className="ds-ta">துபாய் சுந்தர் இராசிபுரம்</span>, inside a
-            ring like the border of a temple saree. It is the same promise on every bag that leaves our counter.
+            Our seal carries the store's full name, Dubai Sundar Rasipuram, inside a ring like the border of a
+            temple saree. It is the same promise on every bag that leaves our counter.
           </p>
           <button type="button" className="ds-btn ds-btn--light" onClick={() => navigate('about-us')}>
             Read our story <ArrowRight />
@@ -652,8 +640,6 @@ function Heritage({ navigate }) {
         <div className="ds-heritage__care">
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)' }}>
             <KolamMark size={26} className="is-in" />
-            <span className="ds-ta">{TA.care}</span>
-            <i aria-hidden="true">·</i>
             <span>Pattu care</span>
           </p>
           <h3 className="ds-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 46px)' }}>
@@ -761,7 +747,7 @@ export default function HomePage() {
 
       <section className="ds-band">
         <div className="ds-wrap">
-          <SectionHead ta={TA.new} kicker="Fresh on the shelves" title="Trending" script="this week">
+          <SectionHead kicker="Fresh on the shelves" title="Trending" script="this week">
             <div className="ds-tabs" role="tablist">
               {[{ id: 'all', name: 'All' }, ...DEPARTMENTS].map((d) => (
                 <button type="button" role="tab" aria-selected={tab === d.id} key={d.id} className={`ds-chip ${tab === d.id ? 'is-on' : ''}`} onClick={() => setTab(d.id)}>
@@ -792,7 +778,7 @@ export default function HomePage() {
       <section className="ds-band" style={{ paddingTop: 0 }}>
         <div className="ds-wrap ds-two">
           <div>
-            <SectionHead ta="அன்புடன்" kicker="Kind words" title="From our" script="families" />
+            <SectionHead kicker="Kind words" title="From our" script="families" />
             {reviews.length > 0 ? (
               <div style={{ display: 'grid', gap: 14 }}>
                 {reviews.map((r, i) => (
@@ -813,7 +799,7 @@ export default function HomePage() {
             )}
           </div>
           <div className="ds-faq">
-            <SectionHead ta="கேள்விகள்" kicker="Good to know" title="Questions" />
+            <SectionHead kicker="Good to know" title="Questions" />
             {FAQS.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
@@ -832,8 +818,6 @@ export default function HomePage() {
             </div>
             <div className="ds-visit__tx">
               <p className="ds-eyebrow" style={{ margin: 0 }}>
-                <span className="ds-ta">{TA.come}</span>
-                <i aria-hidden="true">·</i>
                 <span>Visit the store</span>
               </p>
               <h2 className="ds-h2">
@@ -860,8 +844,6 @@ export default function HomePage() {
         <div className="ds-wrap ds-two" style={{ alignItems: 'center' }}>
           <div>
             <p className="ds-eyebrow">
-              <span className="ds-ta">{TA.new}</span>
-              <i aria-hidden="true">·</i>
               <span>Letters from the store</span>
             </p>
             <h2 className="ds-h2">

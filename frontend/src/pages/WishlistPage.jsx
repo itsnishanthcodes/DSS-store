@@ -1,6 +1,5 @@
 import React from 'react';
 import { PageHeader } from '../components/Heritage';
-import { TA } from '../lib/heritage';
 import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import ProductCard from '../components/ProductCard';
@@ -12,7 +11,7 @@ export default function WishlistPage() {
 
   return (
     <>
-    <PageHeader ta={TA.saved} kicker="Your wishlist" title="Saved for" script="the family" sub="Pieces you kept aside for yourself and the people you love." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Wishlist</b></>}><span className="ds-pill">{wishlistedProducts.length} saved</span></PageHeader>
+    <PageHeader kicker="Your wishlist" title="Saved for" script="the family" sub="Pieces you kept aside for yourself and the people you love." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Wishlist</b></>}><span className="ds-pill">{wishlistedProducts.length} saved</span></PageHeader>
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
 
       {wishlistedProducts.length === 0 ? (

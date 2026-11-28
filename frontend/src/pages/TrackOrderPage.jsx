@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../components/Heritage';
-import { TA } from '../lib/heritage';
 import { 
   Truck, 
   Search, 
@@ -107,7 +106,7 @@ export default function TrackOrderPage() {
 
   return (
     <>
-    <PageHeader ta={TA.track} kicker="Order tracking" title="Where is" script="my parcel?" sub="Enter your order number and mobile number to see when it was packed in Rasipuram and where it is now." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Track order</b></>} />
+    <PageHeader kicker="Order tracking" title="Where is" script="my parcel?" sub="Enter your order number and mobile number to see when it was packed in Rasipuram and where it is now." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Track order</b></>} />
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
 
       {/* Dual Input Form */}

@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { PageHeader } from '../components/Heritage';
-import { TA } from '../lib/heritage';
 import { DEPARTMENTS, productDepartment } from '../lib/departments';
 
 // Highest price the price filter allows (silk sarees and lehengas sit near the top)
@@ -166,7 +165,6 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
   return (
     <>
     <PageHeader
-      ta={TA.collection}
       kicker="DSS collection"
       title={currentCollection.title}
       sub={currentCollection.description || 'Quality clothing for the whole family.'}
