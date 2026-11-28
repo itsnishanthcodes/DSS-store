@@ -1,4 +1,6 @@
 import React from 'react';
+import { PageHeader } from '../components/Heritage';
+import { TA } from '../lib/heritage';
 import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import ProductCard from '../components/ProductCard';
@@ -9,16 +11,9 @@ export default function WishlistPage() {
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
 
   return (
+    <>
+    <PageHeader ta={TA.saved} kicker="Your wishlist" title="Saved for" script="the family" sub="Pieces you kept aside for yourself and the people you love." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Wishlist</b></>}><span className="ds-pill">{wishlistedProducts.length} saved</span></PageHeader>
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
-      <div className="border-b border-neutral-200 pb-5">
-        <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
-          <span>My Wishlist</span>
-          <span className="text-sm font-semibold text-neutral-400">({wishlistedProducts.length} items)</span>
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-          Pieces you saved for yourself and the family.
-        </p>
-      </div>
 
       {wishlistedProducts.length === 0 ? (
         <div className="text-center py-20 bg-neutral-50 rounded-2xl border border-dashed border-neutral-200 max-w-lg mx-auto">
@@ -45,5 +40,6 @@ export default function WishlistPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

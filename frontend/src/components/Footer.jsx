@@ -1,14 +1,22 @@
 import React from 'react';
 import { useShop } from '../context/ShopContext';
 import { DEPARTMENTS, categoriesForDepartment } from '../lib/departments';
+import { TempleBorder, KolamMark } from './Heritage';
+import { TA, DEPT_TA } from '../lib/heritage';
 
 export default function Footer() {
   const { navigate, collections } = useShop();
   const year = new Date().getFullYear();
 
   return (
-    <footer className="ds-footer">
+    <footer className="ds-footer ds-footer--heritage">
+      <TempleBorder className="ds-footer__edge" />
       <div className="ds-wrap">
+        <div className="ds-footer__thanks">
+          <KolamMark size={40} className="is-in" />
+          <p className="ds-ta">{TA.thanks}</p>
+          <span>Thank you, please come again</span>
+        </div>
         <div className="ds-footer__big" aria-hidden="true">Dubai Sundar</div>
         <div className="ds-footer__cols">
           <div>
@@ -25,7 +33,9 @@ export default function Footer() {
           </div>
           {DEPARTMENTS.map((d) => (
             <div key={d.id}>
-              <h4>{d.name}</h4>
+              <h4>
+                {d.name} <span className="ds-ta">{DEPT_TA[d.id]}</span>
+              </h4>
               {categoriesForDepartment(collections, d.id)
                 .slice(0, 5)
                 .map((c) => (

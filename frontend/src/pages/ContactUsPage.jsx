@@ -1,8 +1,12 @@
 import { STORE } from '../config/store';
 import React, { useState } from 'react';
+import { PageHeader } from '../components/Heritage';
+import { TA } from '../lib/heritage';
+import { useShop } from '../context/ShopContext';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react';
 
 export default function ContactUsPage() {
+  const { navigate } = useShop();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
 
@@ -12,15 +16,9 @@ export default function ContactUsPage() {
   };
 
   return (
+    <>
+    <PageHeader ta={TA.come} kicker="Visit or write to us" title="Come, let's" script="talk" sub="Questions about an order, a size exchange or a saree for a function? Message us, call us, or visit the store in Rasipuram." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Contact</b></>} />
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10">
-      <div className="text-center space-y-2 max-w-xl mx-auto">
-        <h1 className="text-3xl sm:text-4xl font-black text-neutral-900 tracking-tight">
-          We’re Here to Help
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-500">
-          Have queries about an order, doorstep exchange, or sizing? Reach out to our customer support team.
-        </p>
-      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Contact Info */}
@@ -136,5 +134,6 @@ export default function ContactUsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

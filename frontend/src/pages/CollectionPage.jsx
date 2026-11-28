@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { PageHeader } from '../components/Heritage';
+import { TA } from '../lib/heritage';
 import { DEPARTMENTS, productDepartment } from '../lib/departments';
 
 // Highest price the price filter allows (silk sarees and lehengas sit near the top)
@@ -162,32 +164,25 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
   const isFiltered = selectedSize !== 'ALL' || maxPrice < PRICE_CAP || inStockOnly;
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      {/* Breadcrumb & Collection Header with Curvy Box */}
-      <div className="bg-neutral-50/70 p-6 sm:p-8 rounded-3xl border border-neutral-200/80">
-        <div className="flex items-center gap-2 text-xs text-neutral-400 font-bold mb-2">
-          <button onClick={() => navigate('home')} className="hover:text-black transition-colors cursor-pointer">Home</button>
+    <>
+    <PageHeader
+      ta={TA.collection}
+      kicker="DSS collection"
+      title={currentCollection.title}
+      sub={currentCollection.description || 'Quality clothing for the whole family.'}
+      crumbs={
+        <>
+          <button type="button" onClick={() => navigate('home')}>Home</button>
           <span>/</span>
-          <span className="text-neutral-600">Collections</span>
+          <span>Collections</span>
           <span>/</span>
-          <span className="text-red-600 font-extrabold capitalize">{currentCollection.title}</span>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-neutral-900 tracking-tight capitalize font-display break-normal">
-              {currentCollection.title}
-            </h1>
-            <p className="font-editorial italic text-xs sm:text-base text-neutral-500 mt-1 max-w-2xl leading-relaxed break-normal">
-              "{currentCollection.description || 'Quality clothing for the whole family.'}"
-            </p>
-          </div>
-          <span className="text-xs font-black text-neutral-800 bg-white border border-neutral-200 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-xs self-start sm:self-auto font-mono whitespace-nowrap">
-            {filteredProducts.length} Items Found
-          </span>
-        </div>
-      </div>
-
+          <b>{currentCollection.title}</b>
+        </>
+      }
+    >
+      <span className="ds-pill">{filteredProducts.length} pieces</span>
+    </PageHeader>
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
       {/* Department chips */}
       <div className="flex gap-2 flex-wrap pt-4 pb-1">
         {[{ id: 'all', name: 'All departments' }, ...DEPARTMENTS].map((d) => (
@@ -675,5 +670,6 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
         </div>
       )}
     </div>
+    </>
   );
 }

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { PageHeader } from '../components/Heritage';
+import { TA } from '../lib/heritage';
 import { 
   Truck, 
   Search, 
@@ -104,20 +106,9 @@ export default function TrackOrderPage() {
   ];
 
   return (
+    <>
+    <PageHeader ta={TA.track} kicker="Order tracking" title="Where is" script="my parcel?" sub="Enter your order number and mobile number to see when it was packed in Rasipuram and where it is now." crumbs={<><button type="button" onClick={() => navigate('home')}>Home</button><span>/</span><b>Track order</b></>} />
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-      {/* Title */}
-      <div className="text-center max-w-xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-neutral-100 border border-neutral-300 text-neutral-800 text-xs font-black uppercase tracking-wider shadow-xs">
-          <Package className="w-3.5 h-3.5 text-black" />
-          <span>Order Tracking Portal</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-neutral-900">
-          Track Your DSS Order
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-500">
-          Enter your <strong>Order Number</strong> and registered <strong>Mobile Number</strong> to check your order packaging and dispatch status.
-        </p>
-      </div>
 
       {/* Dual Input Form */}
       <div className="bg-white p-6 sm:p-8 rounded-3xl border border-neutral-200 shadow-md">
@@ -341,5 +332,6 @@ export default function TrackOrderPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

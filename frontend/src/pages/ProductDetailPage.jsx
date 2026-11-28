@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { TempleBorder, KolamMark } from '../components/Heritage';
+import { TA, weaveFor } from '../lib/heritage';
 import { 
   Heart, 
   Star, 
@@ -212,6 +214,8 @@ export default function ProductDetailPage({ productHandle }) {
     return (pick.length >= 4 ? pick : [...pick, ...others.filter((p) => !pick.includes(p))]).slice(0, 4);
   })();
 
+  const weave = weaveFor(product);
+
   return (
     <div className="w-full bg-white text-neutral-900 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-14">
@@ -246,7 +250,7 @@ export default function ProductDetailPage({ productHandle }) {
           </div>
 
           {/* Large Main Image Preview with Curvy 3xl Edge & Zoom */}
-          <div className="relative flex-1 w-full aspect-3/4 rounded-3xl overflow-hidden bg-neutral-100 border border-neutral-200/90 shadow-lg group">
+          <div className="ds-pdp-arch relative flex-1 w-full aspect-3/4 overflow-hidden bg-neutral-100 shadow-lg group">
             <img
               src={images[activeImageIndex]}
               alt={product.title}
@@ -287,7 +291,7 @@ export default function ProductDetailPage({ productHandle }) {
               <span className="text-neutral-400 font-mono">SKU: {product.variants?.[0]?.sku || product.sku || 'DSS'}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 leading-tight tracking-tight font-display uppercase">
+            <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 leading-tight tracking-tight font-display">
               {product.title}
             </h1>
 
@@ -535,6 +539,44 @@ export default function ProductDetailPage({ productHandle }) {
         </div>
       </div>
 
+      {weave && (
+        <section className="ds-pdp-weave">
+          <TempleBorder className="ds-temple--sm" />
+          <div className="ds-pdp-weave__in">
+            <div className="ds-pdp-weave__img">
+              <img src={images[1] || weave.img} alt={`${weave.name} close-up`} loading="lazy" />
+            </div>
+            <div className="ds-pdp-weave__tx">
+              <p className="ds-eyebrow">
+                <KolamMark size={26} className="is-in" />
+                <span className="ds-ta">{weave.ta}</span>
+                <i aria-hidden="true">·</i>
+                <span>About this weave</span>
+              </p>
+              <h2 className="ds-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 46px)' }}>
+                {weave.name} <span className="ds-script">from {weave.from.split(',')[0]}</span>
+              </h2>
+              <p className="ds-lead" style={{ margin: 0 }}>{weave.feel}</p>
+              <dl>
+                <div>
+                  <dt>Woven in</dt>
+                  <dd>{weave.from}</dd>
+                </div>
+                <div>
+                  <dt>Wear it for</dt>
+                  <dd>{weave.best}</dd>
+                </div>
+                <div>
+                  <dt>Care</dt>
+                  <dd>{weave.care}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+          <TempleBorder flip className="ds-temple--sm" />
+        </section>
+      )}
+
       {/* Verified Customer Reviews Section with Curvy 3xl Cards */}
       <section className="pt-10 border-t border-neutral-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -627,9 +669,16 @@ export default function ProductDetailPage({ productHandle }) {
       {relatedProducts.length > 0 && (
         <section className="pt-10 border-t border-neutral-200">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
-              Complete the family look
-            </h2>
+            <div>
+              <p className="ds-eyebrow" style={{ margin: '0 0 6px' }}>
+                <span className="ds-ta">{TA.family}</span>
+                <i aria-hidden="true">·</i>
+                <span>Matching for everyone</span>
+              </p>
+              <h2 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
+                Complete the family look
+              </h2>
+            </div>
             <button
               onClick={() => navigate('collection', 'all')}
               className="text-xs font-black text-red-600 hover:underline"

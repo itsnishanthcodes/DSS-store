@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { TempleBorder } from './Heritage';
+import { TA } from '../lib/heritage';
 import { 
   X, 
   ShoppingBag, 
@@ -88,11 +90,13 @@ export default function CartDrawer() {
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
         <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between animate-drawer-in">
           {/* Drawer Header */}
+          <TempleBorder className="ds-temple--sm" />
           <div className="px-6 py-5 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
             <div className="flex items-center gap-2.5">
               <ShoppingBag className="w-5 h-5 text-neutral-900" />
-              <h2 className="text-sm font-black tracking-wider uppercase text-neutral-900 font-display">
-                Shopping Bag
+              <h2 className="ds-cart-title">
+                <span className="ds-ta">{TA.bag}</span>
+                <b>Your bag</b>
               </h2>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-neutral-900 text-white font-mono">
                 {totalItems}
