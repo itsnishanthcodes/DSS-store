@@ -9,7 +9,7 @@ compatibility_date = "2024-04-01"
 workers_dev = true
 
 [vars]
-SUPABASE_STORAGE_HOST = "vjqlwzcwhjggttmrwuae.supabase.co"
+SUPABASE_STORAGE_HOST = "mnqdijbxlfmbgysfouek.supabase.co"
 DEFAULT_CACHE_MAX_AGE = "31536000" # 1 year cache at Cloudflare Edge
 # Set to "true" once the worker runs on your own domain with Images > Transformations enabled.
 IMAGE_RESIZING = "false"

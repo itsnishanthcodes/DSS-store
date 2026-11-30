@@ -16,7 +16,7 @@ export default {
         JSON.stringify({
           status: 'ok',
           service: 'DSS Textiles Image CDN Worker',
-          supabaseHost: env.SUPABASE_STORAGE_HOST || 'vjqlwzcwhjggttmrwuae.supabase.co',
+          supabaseHost: env.SUPABASE_STORAGE_HOST || 'mnqdijbxlfmbgysfouek.supabase.co',
           timestamp: new Date().toISOString()
         }),
         {
@@ -46,7 +46,7 @@ export default {
     }
 
     // 1. Build Origin URL pointing to Supabase Public Storage
-    const storageHost = env.SUPABASE_STORAGE_HOST || 'vjqlwzcwhjggttmrwuae.supabase.co';
+    const storageHost = env.SUPABASE_STORAGE_HOST || 'mnqdijbxlfmbgysfouek.supabase.co';
     let path = url.pathname;
 
     // Normalize path:

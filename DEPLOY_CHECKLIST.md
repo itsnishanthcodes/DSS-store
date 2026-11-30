@@ -5,7 +5,7 @@ No custom domain yet, so everything runs on free subdomains:
 | What | Address |
 |---|---|
 | Storefront (Cloudflare Pages project `dss-store`) | `https://dss-store.pages.dev` |
-| API (Render service `dss-textiles-api`) | `https://dss-textiles-api.onrender.com` |
+| API (Render service `dss-store`) | `https://dss-store.onrender.com` |
 | Image CDN (Cloudflare Worker) | `https://dss-textiles-image-cdn.<your-account>.workers.dev` |
 
 These are already filled in `render.yaml`, `frontend/.env.production` and `robots.txt`. If Render or Pages gives you a different name (because one is taken), change it in those three files and in `CORS_ORIGINS`.
@@ -41,8 +41,8 @@ If Redis is unreachable the API keeps running on an in-memory cache, so check th
 
 3. Custom domain: skip for now.
 4. If Render says the name `dss-textiles-api` is taken, it gives a different `.onrender.com` URL. Update it in `frontend/.env.production`, `robots.txt` and `PUBLIC_API_ORIGIN`.
-5. Razorpay → Settings → Webhooks → URL `https://dss-textiles-api.onrender.com/api/v1/payments/webhook`, events `payment.captured` and `payment.failed`, same secret as `RAZORPAY_WEBHOOK_SECRET`.
-6. Test: `curl https://dss-textiles-api.onrender.com/api/v1/health`
+5. Razorpay → Settings → Webhooks → URL `https://dss-store.onrender.com/api/v1/payments/webhook`, events `payment.captured` and `payment.failed`, same secret as `RAZORPAY_WEBHOOK_SECRET`.
+6. Test: `curl https://dss-store.onrender.com/api/v1/health`
 
 Note: the Free plan sleeps after 15 minutes idle, so first page loads take ~30 s and Razorpay webhooks can time out. Starter ($7/mo) is set in the blueprint.
 
@@ -80,5 +80,5 @@ npx wrangler deploy
 - Storefront loads products, product images come from the workers.dev URL (browser DevTools → Network).
 - Add to cart → checkout → Razorpay test payment → order appears in admin.
 - `/track-order` works.
-- `https://dss-textiles-api.onrender.com/api/v1/seo/sitemap.xml` lists `https://dss-store.pages.dev/...` links.
+- `https://dss-store.onrender.com/api/v1/seo/sitemap.xml` lists `https://dss-store.pages.dev/...` links.
 - Render log shows Redis connected and no CORS rejections.

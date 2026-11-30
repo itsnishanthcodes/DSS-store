@@ -29,7 +29,7 @@ services:
       - key: FRONTEND_URL # same as SITE_URL (links in emails)
         value: https://dss-store.pages.dev
       - key: PUBLIC_API_ORIGIN # this API's public origin, e.g. https://api.dsstextiles.store
-        value: https://dss-textiles-api.onrender.com
+        value: https://dss-store.onrender.com
       - key: CORS_ORIGINS # comma separated, exact: https://dsstextiles.store,https://www.dsstextiles.store,https://<project>.pages.dev
         value: https://dss-store.pages.dev
 
