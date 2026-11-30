@@ -64,8 +64,8 @@ services:
         sync: false
 
       # Cloudflare image CDN worker (workers/image-cdn)
-      - key: CLOUDFLARE_IMAGE_CDN_DOMAIN # the workers.dev URL printed by `npx wrangler deploy`
-        sync: false
+      - key: CLOUDFLARE_IMAGE_CDN_DOMAIN # deployed image CDN worker
+        value: https://dss-textiles-image-cdn.nishanthcoder21.workers.dev
 
       # Razorpay
       - key: RAZORPAY_KEY_ID
