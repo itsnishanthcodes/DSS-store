@@ -181,12 +181,13 @@ export class LogisticsService {
       awbNumber: randomAwb,
       courier,
       shipper: {
-        name: 'DSS Textiles Fulfillment Center',
-        address: '104 Silk Mill Road, DB Industrial Complex',
-        city: 'Coimbatore',
-        state: 'Tamil Nadu',
-        pincode: '641001',
-        phone: '+91 98765 43210',
+        // Return address on shipping labels. Set SHIPPER_* in the environment for the real store details.
+        name: this.configService.get<string>('SHIPPER_NAME') || 'DSS Dubai Sundar',
+        address: this.configService.get<string>('SHIPPER_ADDRESS') || 'Rasipuram',
+        city: this.configService.get<string>('SHIPPER_CITY') || 'Rasipuram',
+        state: this.configService.get<string>('SHIPPER_STATE') || 'Tamil Nadu',
+        pincode: this.configService.get<string>('SHIPPER_PINCODE') || '637408',
+        phone: this.configService.get<string>('SHIPPER_PHONE') || '',
       },
       consignee: {
         name: order.shippingAddress.fullName || 'Customer',

@@ -2,10 +2,12 @@ import { STORE } from '../config/store';
 import React, { useState } from 'react';
 import { PageHeader } from '../components/Heritage';
 import { useShop } from '../context/ShopContext';
+import { useSeo } from '../lib/seo';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react';
 
 export default function ContactUsPage() {
   const { navigate } = useShop();
+  useSeo({ title: 'Contact us', description: 'Call, WhatsApp or visit DSS Dubai Sundar in Rasipuram. We help with sizes, orders, exchanges and bulk family purchases.', path: '/contact-us' });
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
 

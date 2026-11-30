@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Heart } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { getOptimizedImageUrl } from '../config/api';
+import { getOptimizedImageUrl, thumbUrl, thumbFallback } from '../config/api';
 import { getDepartment, productDepartment, deptColor } from '../lib/departments';
 
 const COLOR_HEX = {
@@ -57,8 +57,8 @@ export default function ProductCard({ product }) {
       onMouseLeave={onLeave}
     >
       <div className="ds-card__media" ref={mediaRef}>
-        <img className="is-main" src={primary} alt={product.title} loading="lazy" decoding="async" />
-        {secondary && <img className="is-alt" src={secondary} alt="" loading="lazy" decoding="async" />}
+        <img className="is-main" src={thumbUrl(primary)} onError={thumbFallback(primary)} alt={product.title} loading="lazy" decoding="async" width="600" height="750" />
+        {secondary && <img className="is-alt" src={thumbUrl(secondary)} onError={thumbFallback(secondary)} alt="" loading="lazy" decoding="async" width="600" height="750" />}
         {deptInfo && <span className="ds-card__tag">{deptInfo.name}</span>}
         {off > 0 && !soldOut && <span className="ds-card__off">{off}% off</span>}
         {soldOut && <span className="ds-card__off">Sold out</span>}

@@ -1,33 +1,52 @@
+# Render Blueprint for the DSS Textiles API (NestJS).
+# Render dashboard -> New -> Blueprint -> pick this repo. Values marked `sync: false` are
+# prompted for on first deploy and never stored in git; fill them in the service's Environment tab.
 services:
   - type: web
     name: dss-textiles-api
     runtime: node
-    plan: starter # or 'free'
+    plan: starter # 'free' works but sleeps after 15 min idle (slow first load, missed Razorpay webhooks)
+    region: singapore # closest Render region to India and to a Supabase/Upstash ap-south-1 / ap-southeast-1 database
     rootDir: backend
-    buildCommand: npm install && npm run build
+    # NODE_ENV=production makes a plain `npm install` skip devDependencies, but `nest build`
+    # needs the @types/* packages, so include them for the build.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:prod
     healthCheckPath: /api/v1/health
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 10000
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY_HOPS
+        value: 1
+
+      # Public addresses (no trailing slash). Free subdomains until you buy a domain:
+      # Pages project "dss-store" and this Render service name. Change all four when you add a domain.
+      - key: SITE_URL # storefront, e.g. https://dsstextiles.store (sitemap, canonical links)
+        value: https://dss-store.pages.dev
+      - key: FRONTEND_URL # same as SITE_URL (links in emails)
+        value: https://dss-store.pages.dev
+      - key: PUBLIC_API_ORIGIN # this API's public origin, e.g. https://api.dsstextiles.store
+        value: https://dss-textiles-api.onrender.com
+      - key: CORS_ORIGINS # comma separated, exact: https://dsstextiles.store,https://www.dsstextiles.store,https://<project>.pages.dev
+        value: https://dss-store.pages.dev
+
+      # Secrets (each 32+ random chars; the API refuses to start in production otherwise)
       - key: ADMIN_EMAIL
         value: admin@dsstextiles.in
       - key: ADMIN_PASSWORD
         sync: false
       - key: ADMIN_JWT_SECRET
-        sync: false
+        generateValue: true
       - key: JWT_SECRET
-        sync: false
+        generateValue: true
       - key: INTERNAL_API_SECRET
-        sync: false
-      - key: CORS_ORIGINS
-        sync: false
-      - key: TRUST_PROXY_HOPS
-        value: 1
-      - key: DATABASE_URL
+        generateValue: true
+
+      # Supabase
+      - key: DATABASE_URL # transaction pooler, port 6543
         sync: false
       - key: SUPABASE_URL
         sync: false
@@ -39,13 +58,45 @@ services:
         value: products
       - key: SUPABASE_BANNER_BUCKET
         value: banners
+
+      # Upstash Redis: the TCP/TLS URL from the Upstash console (starts with rediss://)
       - key: REDIS_URL
         sync: false
-      - key: CLOUDFLARE_IMAGE_CDN_DOMAIN
+
+      # Cloudflare image CDN worker (workers/image-cdn)
+      - key: CLOUDFLARE_IMAGE_CDN_DOMAIN # the workers.dev URL printed by `npx wrangler deploy`
         sync: false
+
+      # Razorpay
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+
+      # Shipping label return address
+      - key: SHIPPER_NAME
+        sync: false
+      - key: SHIPPER_ADDRESS
+        sync: false
+      - key: SHIPPER_CITY
+        sync: false
+      - key: SHIPPER_STATE
+        value: Tamil Nadu
+      - key: SHIPPER_PINCODE
+        sync: false
+      - key: SHIPPER_PHONE
+        sync: false
+      - key: SHIPROCKET_API_KEY
+        sync: false
+      - key: DELHIVERY_API_KEY
+        sync: false
+
+      # Transactional email (Brevo)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: DSS Textiles

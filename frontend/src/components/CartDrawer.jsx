@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { thumbUrl, thumbFallback } from '../config/api';
 import { TempleBorder } from './Heritage';
 import { 
   X, 
@@ -170,7 +171,7 @@ export default function CartDrawer() {
                       className="w-20 h-24 rounded-2xl overflow-hidden bg-neutral-100 flex-shrink-0 cursor-pointer border border-neutral-200/80 shadow-2xs group-hover:scale-102 transition-transform"
                     >
                       <img 
-                        src={item.image || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800'} 
+                        src={thumbUrl(item.image) || '/favicon.svg'} onError={thumbFallback(item.image)} loading="lazy" decoding="async" 
                         alt={item.title} 
                         className="w-full h-full object-cover object-top"
                       />
@@ -272,7 +273,7 @@ export default function CartDrawer() {
                       type="text"
                       value={inputCoupon}
                       onChange={(e) => setInputCoupon(e.target.value.toUpperCase())}
-                      placeholder="Coupon Code (e.g. DB10)"
+                      placeholder="Coupon Code (e.g. DSS10)"
                       className="flex-1 px-3.5 py-2 bg-white border border-neutral-200 rounded-xl text-xs font-bold uppercase tracking-wider focus:outline-hidden focus:border-black placeholder:normal-case placeholder:tracking-normal placeholder:font-normal"
                     />
                     <button

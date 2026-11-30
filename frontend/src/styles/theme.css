@@ -259,6 +259,7 @@ html[data-theme='mono'] .ds-btn { border-radius: 0; }
 .ds-nav__item:hover .ds-nav__link::after, .ds-nav__link.is-on::after { transform: scaleX(1); }
 .ds-mega { position: absolute; top: 100%; left: -20px; width: min(680px, 80vw); background: var(--ds-bg); border: 1px solid var(--ds-line); border-radius: var(--ds-radius); box-shadow: 0 30px 60px -30px rgba(0,0,0,0.35); padding: 22px; display: grid; grid-template-columns: 1fr 220px; gap: 22px; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.35s var(--ds-ease); }
 .ds-nav__item:hover .ds-mega, .ds-nav__item:focus-within .ds-mega { opacity: 1; visibility: visible; transform: none; }
+.ds-nav.is-mega-closed .ds-mega { opacity: 0; visibility: hidden; transform: translateY(10px); pointer-events: none; }
 .ds-mega__grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; align-content: start; }
 .ds-mega__cat { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: var(--ds-radius-sm); background: none; border: 0; cursor: pointer; color: var(--ds-ink); text-align: left; font-weight: 600; font-size: 14px; transition: background 0.25s; }
 .ds-mega__cat:hover { background: var(--ds-surface); }

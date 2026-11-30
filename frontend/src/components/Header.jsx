@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search, Heart, ShoppingBag, Menu, X, Truck } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useTheme } from '../context/ThemeContext';
@@ -31,6 +31,16 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuDept, setMenuDept] = useState('women');
+  // The desktop mega menu opens on hover/focus; after picking a link we hide it
+  // until the pointer leaves the nav (or moves to another department), so it
+  // doesn't stay open on the new page. The page change scrolls to the top and
+  // the header resizes, which fires a stray mouseleave right after the click,
+  // so leave events in the first moments after closing are ignored.
+  const [megaClosed, setMegaClosed] = useState(null);
+  const closedAt = useRef(0);
+  const reopenMega = () => {
+    if (megaClosed && Date.now() - closedAt.current > 600) setMegaClosed(null);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -48,6 +58,10 @@ export default function Header() {
 
   const go = (page, param) => {
     setMenuOpen(false);
+    const item = document.activeElement?.closest?.('.ds-nav__item');
+    setMegaClosed(item?.dataset.dept || 'all');
+    closedAt.current = Date.now();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     navigate(page, param);
   };
 
@@ -78,11 +92,17 @@ export default function Header() {
             </span>
           </button>
 
-          <nav className="ds-nav" aria-label="Departments">
+          <nav className={`ds-nav ${megaClosed ? 'is-mega-closed' : ''}`} aria-label="Departments" onMouseLeave={reopenMega}>
             {DEPARTMENTS.map((d) => {
               const cats = categoriesForDepartment(collections, d.id);
               return (
-                <div className="ds-nav__item" key={d.id} style={{ '--c': deptColor(d.id) }}>
+                <div
+                  className="ds-nav__item"
+                  key={d.id}
+                  data-dept={d.id}
+                  style={{ '--c': deptColor(d.id) }}
+                  onMouseEnter={() => megaClosed && megaClosed !== d.id && reopenMega()}
+                >
                   <button
                     type="button"
                     className={`ds-nav__link ${activeDept === d.id ? 'is-on' : ''}`}
@@ -199,7 +219,7 @@ export default function Header() {
                 onClick={() => go('collection', c.slug)}
                 style={{ background: 'var(--ds-surface)', border: 0, borderRadius: 'var(--ds-radius-sm)', padding: 10, textAlign: 'left', color: 'var(--ds-ink)', cursor: 'pointer' }}
               >
-                {c.imageUrl && <img src={c.imageUrl} alt="" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', borderRadius: 10 }} />}
+                {c.imageUrl && <img loading="lazy" decoding="async" src={c.imageUrl} alt="" style={{ width: '100%', aspectRatio: '4/5', objectFit: 'cover', borderRadius: 10 }} />}
                 <b style={{ display: 'block', marginTop: 8, fontSize: 15 }}>{c.name}</b>
               </button>
             ))}

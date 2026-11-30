@@ -2,6 +2,14 @@ name = "dss-textiles-image-cdn"
 main = "src/index.js"
 compatibility_date = "2024-04-01"
 
+# No custom domain yet: the worker is served on
+# https://dss-textiles-image-cdn.<your-account>.workers.dev (wrangler deploy prints the exact URL).
+# When you have a domain, replace this with:
+#   routes = [{ pattern = "cdn.<your-domain>", custom_domain = true }]
+workers_dev = true
+
 [vars]
 SUPABASE_STORAGE_HOST = "vjqlwzcwhjggttmrwuae.supabase.co"
 DEFAULT_CACHE_MAX_AGE = "31536000" # 1 year cache at Cloudflare Edge
+# Set to "true" once the worker runs on your own domain with Images > Transformations enabled.
+IMAGE_RESIZING = "false"

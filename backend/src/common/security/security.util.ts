@@ -116,13 +116,13 @@ export function verifyJwt<T = any>(token: string, secret: string): T | null {
   }
 }
 
-/** Unguessable order number, e.g. DB-7K2QX9MPLA (10 chars from a 32-symbol alphabet = 50 bits). */
+/** Unguessable order number, e.g. DSS-7K2QX9MPLA (10 chars from a 32-symbol alphabet = 50 bits). */
 const ORDER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function generateOrderNumber(): string {
   const bytes = crypto.randomBytes(10);
   let out = '';
   for (const b of bytes) out += ORDER_ALPHABET[b % ORDER_ALPHABET.length];
-  return `DB-${out}`;
+  return `DSS-${out}`;
 }
 
 /** Real client IP. Relies on Express `trust proxy` being configured in main.ts. */

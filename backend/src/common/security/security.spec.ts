@@ -51,7 +51,7 @@ describe('security utilities', () => {
   it('generates unguessable order numbers', () => {
     const seen = new Set(Array.from({ length: 2000 }, () => generateOrderNumber()));
     expect(seen.size).toBe(2000);
-    for (const n of seen) expect(n).toMatch(/^DB-[A-Z2-9]{10}$/);
+    for (const n of seen) expect(n).toMatch(/^DSS-[A-Z2-9]{10}$/);
   });
 
   it('refuses missing or known example secrets in production', () => {

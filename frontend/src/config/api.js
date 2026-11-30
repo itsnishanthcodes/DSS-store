@@ -16,8 +16,10 @@ export function getOptimizedImageUrl(url, options = {}) {
 
   // Extract bucket and path if it's a Supabase storage URL
   // e.g. https://<ref>.supabase.co/storage/v1/object/public/products/abc.jpg -> /products/abc.jpg
-  const supabaseMatch = url.match(/\/storage\/v1\/object\/public\/(.+)$/);
-  const path = supabaseMatch ? `/${supabaseMatch[1]}` : `/${url.replace(/^https?:\/\//, '')}`;
+  // The CDN worker only proxies Supabase Storage, so any other host is served as-is.
+  const supabaseMatch = url.match(/^https?:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/([^?#]+)/);
+  if (!supabaseMatch) return url;
+  const path = `/${supabaseMatch[1]}`;
 
   const params = new URLSearchParams();
   if (options.width) params.set('width', options.width);
@@ -26,4 +28,27 @@ export function getOptimizedImageUrl(url, options = {}) {
 
   const query = params.toString() ? `?${params.toString()}` : '';
   return `${IMAGE_CDN_URL.replace(/\/$/, '')}${path}${query}`;
+}
+
+/**
+ * Small version of an uploaded photo for cards, carts and thumbnail strips.
+ * Admin uploads store a 600px NAME-thumb.webp next to every NAME.webp in Supabase Storage.
+ * Older photos have no thumbnail, so pair this with thumbFallback() as the img onError.
+ */
+export function thumbUrl(url) {
+  if (!url || typeof url !== 'string') return url || '';
+  if (!/\.supabase\.co\/storage\/v1\/object\/public\//.test(url)) return url;
+  // Only admin uploads (dss_<time>_<id>.webp) have thumbnails; skip demo and older photos to avoid a 404 round trip.
+  if (!/\/dss_\d+_[0-9a-f]+\.webp(\?|$)/i.test(url)) return url;
+  return url.replace(/\.webp(\?|$)/i, '-thumb.webp');
+}
+
+/** img onError handler: if the -thumb image is missing, switch once to the full image. */
+export function thumbFallback(fullUrl) {
+  return (e) => {
+    const img = e.currentTarget;
+    if (!fullUrl || img.dataset.thumbFallback === '1') return;
+    img.dataset.thumbFallback = '1';
+    img.src = fullUrl;
+  };
 }

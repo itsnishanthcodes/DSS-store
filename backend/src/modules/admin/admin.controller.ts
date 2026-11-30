@@ -1,20 +1,24 @@
 import {
+  ArgumentsHost,
   Body,
+  Catch,
   Controller,
   Delete,
+  ExceptionFilter,
   Get,
   Param,
   Patch,
+  PayloadTooLargeException,
   Post,
   Put,
   Query,
   Req,
-  UploadedFile,
   UploadedFiles,
+  UseFilters,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { AdminService } from './admin.service';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import {
@@ -34,7 +38,21 @@ import { RolesGuard } from './roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { clientIp } from '../../common/security/security.util';
 
-const IMAGE_UPLOAD_LIMITS = { limits: { fileSize: 10 * 1024 * 1024, files: 10 } };
+const MAX_IMAGE_MB = 5;
+// 10 images per request, each with an optional thumbnail.
+const IMAGE_UPLOAD_LIMITS = { limits: { fileSize: MAX_IMAGE_MB * 1024 * 1024, files: 20 } };
+
+/** Turns Multer's bare "File too large" into a message the admin can act on. */
+@Catch(PayloadTooLargeException)
+class ImageTooLargeFilter implements ExceptionFilter {
+  catch(_exception: PayloadTooLargeException, host: ArgumentsHost) {
+    host.switchToHttp().getResponse().status(413).json({
+      statusCode: 413,
+      error: 'Payload Too Large',
+      message: `This image is larger than ${MAX_IMAGE_MB} MB. Please choose a smaller photo or export it at a lower resolution.`,
+    });
+  }
+}
 
 @Controller('admin')
 export class AdminController {
@@ -50,23 +68,41 @@ export class AdminController {
   @UseGuards(AdminAuthGuard, RolesGuard)
   @Roles('super_admin', 'catalog_manager', 'marketing_manager')
   @Post('upload')
-  @UseInterceptors(FileInterceptor('file', IMAGE_UPLOAD_LIMITS))
+  @UseFilters(ImageTooLargeFilter)
+  @UseInterceptors(
+    FileFieldsInterceptor(
+      [
+        { name: 'file', maxCount: 1 },
+        { name: 'thumb', maxCount: 1 },
+      ],
+      IMAGE_UPLOAD_LIMITS,
+    ),
+  )
   async uploadImage(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFiles() files: { file?: Express.Multer.File[]; thumb?: Express.Multer.File[] },
     @Body('bucket') bucket?: string,
   ) {
-    return this.adminService.uploadImage(file, bucket);
+    return this.adminService.uploadImage(files?.file?.[0] as Express.Multer.File, bucket, files?.thumb?.[0]);
   }
 
   @UseGuards(AdminAuthGuard, RolesGuard)
   @Roles('super_admin', 'catalog_manager', 'marketing_manager')
   @Post('upload-multiple')
-  @UseInterceptors(FilesInterceptor('files', 10, IMAGE_UPLOAD_LIMITS))
+  @UseFilters(ImageTooLargeFilter)
+  @UseInterceptors(
+    FileFieldsInterceptor(
+      [
+        { name: 'files', maxCount: 10 },
+        { name: 'thumbs', maxCount: 10 },
+      ],
+      IMAGE_UPLOAD_LIMITS,
+    ),
+  )
   async uploadMultipleImages(
-    @UploadedFiles() files: Express.Multer.File[],
+    @UploadedFiles() files: { files?: Express.Multer.File[]; thumbs?: Express.Multer.File[] },
     @Body('bucket') bucket?: string,
   ) {
-    return this.adminService.uploadMultipleImages(files, bucket);
+    return this.adminService.uploadMultipleImages(files?.files || [], bucket, files?.thumbs || []);
   }
 
   /* ---------------- CATEGORIES CRUD ---------------- */

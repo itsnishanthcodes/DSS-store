@@ -7,7 +7,7 @@ export const DEPARTMENTS = [
     name: 'Men',
     cssVar: '--ds-men',
     blurb: 'Handloom shirts, linen kurtas and gold-border veshtis, cut for comfort.',
-    hero: '/seed/indigo-handloom-shirt.webp',
+    hero: '/assets/home/door-men.webp',
     occasions: ['Daily wear', 'Office', 'Festive', 'Wedding'],
   },
   {
@@ -15,7 +15,7 @@ export const DEPARTMENTS = [
     name: 'Women',
     cssVar: '--ds-women',
     blurb: 'Kanchipuram silks, block-print kurtis and lehengas for every occasion.',
-    hero: '/seed/kanchipuram-silk-saree.webp',
+    hero: '/assets/home/door-women.webp',
     occasions: ['Daily wear', 'Office', 'Festive', 'Wedding'],
   },
   {
@@ -23,7 +23,7 @@ export const DEPARTMENTS = [
     name: 'Kids',
     cssVar: '--ds-kids',
     blurb: 'Twirl frocks, pattu pavadai and soft cotton sets, sized by age.',
-    hero: '/seed/twirl-party-frock.webp',
+    hero: '/assets/home/door-kids.webp',
     occasions: ['Play', 'School', 'Festive', 'Birthday'],
   },
 ];

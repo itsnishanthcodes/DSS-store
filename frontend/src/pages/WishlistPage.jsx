@@ -2,10 +2,12 @@ import React from 'react';
 import { PageHeader } from '../components/Heritage';
 import { Heart, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo } from '../lib/seo';
 import ProductCard from '../components/ProductCard';
 
 export default function WishlistPage() {
   const { wishlist, products, navigate } = useShop();
+  useSeo({ title: 'Your wishlist', path: '/wishlist', noindex: true });
 
   const wishlistedProducts = products.filter((p) => wishlist.includes(p.id));
 

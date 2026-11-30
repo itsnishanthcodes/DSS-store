@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/commo
 import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { Pool, QueryResult, QueryResultRow } from 'pg';
+import { saveLocalUpload } from '../../common/uploads/local-uploads';
 
 @Injectable()
 export class SupabaseService implements OnModuleInit, OnModuleDestroy {
@@ -171,11 +172,8 @@ export class SupabaseService implements OnModuleInit, OnModuleDestroy {
     contentType = 'image/jpeg',
   ): Promise<{ path: string; publicUrl: string }> {
     if (!this.isStorageConfigured || !this.storageClient) {
-      this.logger.warn(`Storage Service Role client not configured. Simulating image upload for ${filePath}.`);
-      return {
-        path: filePath,
-        publicUrl: `https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800`,
-      };
+      this.logger.warn(`Storage Service Role client not configured. Saving ${filePath} to the local uploads folder.`);
+      return saveLocalUpload(bucket, filePath, fileBuffer);
     }
 
     try {

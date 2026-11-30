@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { mountLocalUploads } from './common/uploads/local-uploads';
 
 async function bootstrap() {
   const logger = new Logger('DSSTextilesBackend');
@@ -24,6 +25,9 @@ async function bootstrap() {
   // gzip/deflate JSON responses. Catalog payloads (100 products with variants/images)
   // shrink ~5-8x, which matters far more on mobile networks than server time.
   app.use(compression({ threshold: 1024 }));
+
+  // Images uploaded while Supabase Storage is not configured (local development).
+  mountLocalUploads(app);
 
   // Set global API prefix
   app.setGlobalPrefix('api/v1');

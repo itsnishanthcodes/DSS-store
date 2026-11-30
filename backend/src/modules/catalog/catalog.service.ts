@@ -931,7 +931,7 @@ export class CatalogService implements OnModuleInit {
             Number(dto.stockQuantity || 0),
             dto.sizeStock ? JSON.stringify(dto.sizeStock) : '{}',
             Boolean(dto.inStock !== false),
-            dto.sku || `DB-${cleanHandle.toUpperCase()}`,
+            dto.sku || `DSS-${cleanHandle.toUpperCase()}`,
             dto.tags || ['New Drop'],
             'DSS TEXTILES',
             dto.status || 'published',
@@ -958,7 +958,7 @@ export class CatalogService implements OnModuleInit {
           }
         } else if (dto.sizeStock && Object.keys(dto.sizeStock).length > 0) {
           for (const [size, stock] of Object.entries(dto.sizeStock)) {
-            const sku = `DB-${cleanHandle.toUpperCase()}-${size.toUpperCase()}`;
+            const sku = `DSS-${cleanHandle.toUpperCase()}-${size.toUpperCase()}`;
             variantList.push({
               sku,
               size,
@@ -971,7 +971,7 @@ export class CatalogService implements OnModuleInit {
           }
         } else {
           for (const size of dto.sizes || ['S', 'M', 'L']) {
-            const sku = `DB-${cleanHandle.toUpperCase()}-${size.toUpperCase()}`;
+            const sku = `DSS-${cleanHandle.toUpperCase()}-${size.toUpperCase()}`;
             variantList.push({
               sku,
               size,

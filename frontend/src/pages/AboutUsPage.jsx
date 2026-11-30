@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo } from '../lib/seo';
 import { DEPARTMENTS, deptColor } from '../lib/departments';
 import { PageHeader, SectionTitle, TempleBorder, KolamMark } from '../components/Heritage';
 import { WEAVES } from '../lib/heritage';
@@ -22,6 +23,7 @@ const JOURNEY = [
 
 export default function AboutUsPage() {
   const { navigate } = useShop();
+  useSeo({ title: 'About us', description: 'The story of DSS Dubai Sundar, a family textile store in Rasipuram, Tamil Nadu: sarees, silks, kurtas and kidswear for every generation.', path: '/about-us' });
   return (
     <div>
       <PageHeader
@@ -48,7 +50,7 @@ export default function AboutUsPage() {
       <section className="ds-band">
         <div className="ds-wrap ds-about-emblem">
           <div className="ds-heritage__seal ds-reveal" style={{ width: 'min(300px, 70vw)' }}>
-            <img src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
+            <img loading="lazy" decoding="async" src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
           </div>
           <div className="ds-reveal">
             <SectionTitle kicker="Our emblem" title="What our seal" script="says" />

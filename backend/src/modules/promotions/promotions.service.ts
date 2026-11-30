@@ -720,10 +720,10 @@ export class PromotionsService {
   private getFallbackPromotions(): PromotionItem[] {
     return [
       {
-        id: 'fb-db10',
-        name: 'DB10 Instant 10% Off',
+        id: 'fb-dss10',
+        name: 'DSS10 Instant 10% Off',
         description: '10% instant discount up to ₹500 across all apparel',
-        code: 'DB10',
+        code: 'DSS10',
         promoType: 'percentage',
         isAutomatic: false,
         isActive: true,

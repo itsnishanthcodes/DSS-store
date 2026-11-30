@@ -150,7 +150,7 @@ export class CartService {
         verifiedItems.push({
           productId: raw.productId,
           variantId: raw.variantId,
-          sku: raw.sku || 'DB-CUSTOM',
+          sku: raw.sku || 'DSS-CUSTOM',
           title: raw.title || 'Apparel Item',
           handle: raw.productId,
           category: 'general',
@@ -165,7 +165,7 @@ export class CartService {
         evaluationItems.push({
           productId: raw.productId,
           variantId: raw.variantId,
-          sku: raw.sku || 'DB-CUSTOM',
+          sku: raw.sku || 'DSS-CUSTOM',
           title: raw.title || 'Apparel Item',
           handle: raw.productId,
           category: 'general',

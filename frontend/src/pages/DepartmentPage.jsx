@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo, breadcrumbJsonLd } from '../lib/seo';
 import ProductCard from '../components/ProductCard';
+import CatalogError, { useCatalogFailed } from '../components/CatalogError';
 import { categoriesForDepartment, deptColor, getDepartment, productDepartment, SIZE_PRESETS } from '../lib/departments';
 import { TempleBorder, Toran, KolamMark, SectionTitle } from '../components/Heritage';
 import '../styles/home.css';
@@ -15,8 +17,19 @@ const KID_TABS = [
 ];
 
 export default function DepartmentPage({ departmentId }) {
-  const { products, collections, navigate } = useShop();
+  const { products, collections, navigate, catalogLoading } = useShop();
+  const catalogFailed = useCatalogFailed();
   const dept = getDepartment(departmentId) || getDepartment('women');
+  useSeo({
+    title: `${dept.name}'s clothing`,
+    description: dept.blurb,
+    path: `/${dept.id}`,
+    image: dept.hero,
+    jsonLd: breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: dept.name, path: `/${dept.id}` },
+    ]),
+  });
   const [kidTab, setKidTab] = useState('all');
   const [sort, setSort] = useState('featured');
 
@@ -65,7 +78,7 @@ export default function DepartmentPage({ departmentId }) {
           <div className="ds-dhero__art" aria-hidden="true">
             {heroArt.map((src) => (
               <span key={src} className="ds-arch ds-dhero__photo">
-                <img src={src} alt="" />
+                <img src={src} alt="" loading="eager" decoding="async" />
               </span>
             ))}
           </div>
@@ -135,12 +148,15 @@ export default function DepartmentPage({ departmentId }) {
               ))}
             </div>
           </div>
+          <CatalogError />
           <div className="ds-grid">
             {items.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-          {items.length === 0 && <p className="ds-mute">No products here yet. Add some from the admin dashboard.</p>}
+          {items.length === 0 && !catalogFailed && !catalogLoading && (
+            <p className="ds-mute">New pieces for this section are on their way. Please check back soon.</p>
+          )}
           <div style={{ marginTop: 40, padding: 24, borderRadius: 'var(--ds-radius)', background: 'var(--ds-surface)', display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap' }}>
             <b style={{ fontFamily: 'var(--ds-font-display)', fontSize: 22 }}>Size guide</b>
             <div className="ds-sizes">

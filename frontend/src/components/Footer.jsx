@@ -20,7 +20,7 @@ export default function Footer() {
         <div className="ds-footer__cols">
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-              <img src="/dss-logo-192.png" alt="DSS Dubai Sundar" width="64" height="64" style={{ borderRadius: '50%', background: '#fff' }} />
+              <img loading="lazy" decoding="async" src="/dss-logo-192.png" alt="DSS Dubai Sundar" width="64" height="64" style={{ borderRadius: '50%', background: '#fff' }} />
               <div>
                 <b style={{ fontFamily: 'var(--ds-font-display)', fontSize: 26, fontWeight: 'var(--ds-display-weight)' }}>DSS</b>
                 <div style={{ fontSize: 13, opacity: 0.7 }}>Dubai Sundar, Rasipuram</div>

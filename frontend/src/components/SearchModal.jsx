@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, ArrowRight, Tag, Star, Sparkles, Filter } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { API_BASE } from '../config/api';
+import { API_BASE, thumbUrl, thumbFallback } from '../config/api';
 
 export default function SearchModal() {
   const { isSearchOpen, setIsSearchOpen, products, collections, navigate } = useShop();
@@ -166,7 +166,7 @@ export default function SearchModal() {
                       className="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-neutral-50 cursor-pointer transition-all duration-200 border border-neutral-100 hover:border-neutral-300 hover:shadow-sm"
                     >
                       <img
-                        src={p.cdnImage || p.images?.[0] || p.featuredImage}
+                        src={thumbUrl(p.cdnImage || p.images?.[0] || p.featuredImage)} onError={thumbFallback(p.cdnImage || p.images?.[0] || p.featuredImage)} loading="lazy" decoding="async"
                         alt={p.title}
                         className="w-13 h-15 object-cover rounded-xl bg-neutral-100 shadow-xs"
                       />
@@ -230,7 +230,7 @@ export default function SearchModal() {
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <img
-                          src={p.cdnImage || p.images?.[0] || p.featuredImage}
+                          src={thumbUrl(p.cdnImage || p.images?.[0] || p.featuredImage)} onError={thumbFallback(p.cdnImage || p.images?.[0] || p.featuredImage)} loading="lazy" decoding="async"
                           alt={p.title}
                           className="w-14 h-16 object-cover rounded-xl bg-neutral-100 flex-shrink-0 shadow-xs"
                         />

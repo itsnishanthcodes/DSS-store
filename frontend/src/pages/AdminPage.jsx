@@ -42,11 +42,16 @@ import {
   Monitor,
   Smartphone,
   Upload,
+  Wand2,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { PREDEFINED_PARENT_CATEGORIES } from '../constants/categories';
-import { API_BASE } from '../config/api';
+import { API_BASE } from '../config/api';
+import { buildUploadForm } from '../lib/imageUpload';
 import BannerStudio from '../components/BannerStudio';
+import HomeStudio from '../components/HomeStudio';
 import ProductEditor from '../components/ProductEditor';
 import BrandLogo from '../components/BrandLogo';
 
@@ -107,6 +112,25 @@ export default function AdminPage() {
   // Active tab: 'analytics' | 'orders' | 'categories' | 'products' | 'inventory'
   const [activeTab, setActiveTab] = useState('analytics');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  // Desktop: sidebar can shrink to an icon rail. Remembered per browser.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('dss_admin_sidebar') === 'collapsed'; } catch { return false; }
+  });
+  const toggleSidebar = () => setSidebarCollapsed((v) => !v);
+  useEffect(() => {
+    try { localStorage.setItem('dss_admin_sidebar', sidebarCollapsed ? 'collapsed' : 'open'); } catch { /* ignore */ }
+  }, [sidebarCollapsed]);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'b') return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      setSidebarCollapsed((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // Data states
   const [analytics, setAnalytics] = useState(null);
@@ -299,9 +323,7 @@ export default function AdminPage() {
     if (!file) return;
     setUploadingImage(true);
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('bucket', bucket);
+      const formData = await buildUploadForm(file, bucket);
 
       const res = await fetch(`${API_BASE}/admin/upload`, {
         method: 'POST',
@@ -872,7 +894,7 @@ export default function AdminPage() {
         display_config.cta_text = cmsSectionForm.cta_text || 'Grab Deal';
         display_config.cta_url = cmsSectionForm.cta_url || '/collection/top-sellers';
       } else if (cmsSectionForm.section_type === 'promo_banner') {
-        display_config.badge_text = cmsSectionForm.badge_text || 'SIGNATURE STREETWEAR EDIT';
+        display_config.badge_text = cmsSectionForm.badge_text || 'DSS SIGNATURE EDIT';
         display_config.headline = cmsSectionForm.headline;
         display_config.desc = cmsSectionForm.desc;
         display_config.image_url = cmsSectionForm.image_url;
@@ -1613,6 +1635,16 @@ export default function AdminPage() {
       badge: null,
     },
     {
+      id: 'home-studio',
+      label: 'Home Studio',
+      icon: Wand2,
+      badge: (
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          NEW
+        </span>
+      ),
+    },
+    {
       id: 'banner-studio',
       label: 'Banner Studio',
       icon: Sparkles,
@@ -1737,19 +1769,28 @@ export default function AdminPage() {
 
       {/* SIDEBAR NAVIGATION (sticky vertical column on desktop, slide-over drawer on mobile) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-[60] w-72 sm:w-80 max-w-[85vw] h-[100dvh] bg-neutral-950 text-white border-r border-neutral-800 flex flex-col justify-between transition-transform duration-300 ease-out shadow-2xl ${
+        className={`fixed inset-y-0 left-0 z-[60] w-72 sm:w-80 max-w-[85vw] h-[100dvh] bg-neutral-950 text-white border-r border-neutral-800 flex flex-col justify-between transition-[transform,width] duration-300 ease-out shadow-2xl ${
           isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } md:translate-x-0 md:sticky md:top-0 md:bottom-auto md:left-auto md:inset-auto md:h-screen md:max-h-screen md:w-68 lg:w-72 md:shrink-0 md:z-30 md:shadow-none`}
+        } md:translate-x-0 md:sticky md:top-0 md:bottom-auto md:left-auto md:inset-auto md:h-screen md:max-h-screen ${sidebarCollapsed ? 'md:w-[76px]' : 'md:w-68 lg:w-72'} md:shrink-0 md:z-30 md:shadow-none`}
       >
         {/* Brand / Logo Header with High Contrast Surface */}
-        <div className="p-4 border-b border-neutral-800/90">
-          <div className="bg-neutral-900/90 border border-neutral-800 rounded-2xl p-3 flex items-center justify-between shadow-md">
+        <div className={`p-4 border-b border-neutral-800/90 ${sidebarCollapsed ? 'md:px-3' : ''}`}>
+          <div className={`bg-neutral-900/90 border border-neutral-800 rounded-2xl p-3 flex items-center justify-between shadow-md ${sidebarCollapsed ? 'md:p-1.5 md:justify-center' : ''}`}>
             <div className="flex items-center gap-3 min-w-0">
-              <BrandLogo
-                variant="dark"
-                className="h-10 w-auto shrink-0 drop-shadow-sm"
-              />
-              <div className="flex flex-col min-w-0">
+              <button
+                type="button"
+                onClick={() => sidebarCollapsed && setSidebarCollapsed(false)}
+                className={`shrink-0 rounded-full ${sidebarCollapsed ? 'md:cursor-pointer md:hover:ring-2 md:hover:ring-amber-400/70 transition-shadow' : 'cursor-default'}`}
+                title={sidebarCollapsed ? 'Show sidebar (Ctrl+B)' : undefined}
+                aria-label={sidebarCollapsed ? 'Show sidebar' : 'DSS'}
+                tabIndex={sidebarCollapsed ? 0 : -1}
+              >
+                <BrandLogo
+                  variant="dark"
+                  className="h-10 w-auto shrink-0 drop-shadow-sm"
+                />
+              </button>
+              <div className={`flex flex-col min-w-0 ${sidebarCollapsed ? 'md:hidden' : ''}`}>
                 <span className="text-xs font-black text-white tracking-widest uppercase truncate">
                   DSS ADMIN
                 </span>
@@ -1769,11 +1810,22 @@ export default function AdminPage() {
             >
               <X className="w-4 h-4" />
             </button>
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                className="hidden md:flex p-1.5 rounded-xl text-neutral-400 hover:text-amber-400 bg-neutral-800/70 hover:bg-neutral-800 border border-neutral-700 transition-colors cursor-pointer shrink-0"
+                title="Hide sidebar (Ctrl+B)"
+                aria-label="Hide sidebar"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* Quick Add Product Featured Action */}
-        <div className="px-3.5 pt-3 pb-1">
+        <div className={`px-3.5 pt-3 pb-1 ${sidebarCollapsed ? 'md:px-3' : ''}`}>
           <button
             type="button"
             onClick={() => {
@@ -1781,24 +1833,26 @@ export default function AdminPage() {
               setActiveTab('product-editor');
               setIsMobileSidebarOpen(false);
             }}
-            className={`w-full py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer ${
+            title="Add New Product"
+            className={`w-full py-2.5 px-3.5 ${sidebarCollapsed ? 'md:px-0' : ''} rounded-xl flex items-center justify-center gap-2 font-black text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer ${
               activeTab === 'product-editor'
                 ? 'bg-amber-400 text-neutral-950 shadow-amber-400/25 ring-2 ring-amber-300'
                 : 'bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-neutral-950 shadow-amber-400/15 active:scale-95'
             }`}
           >
             <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Add New Product</span>
+            <span className={sidebarCollapsed ? 'md:hidden' : ''}>Add New Product</span>
           </button>
         </div>
 
         {/* Vertical Navigation List with High Contrast */}
-        <div className="flex-1 overflow-y-auto px-3.5 py-3 space-y-1 scrollbar-thin">
-          <div className="px-2 pb-1.5 pt-1">
+        <div className={`flex-1 overflow-y-auto overflow-x-hidden px-3.5 py-3 space-y-1 scrollbar-thin ${sidebarCollapsed ? 'md:px-3' : ''}`}>
+          <div className={`px-2 pb-1.5 pt-1 ${sidebarCollapsed ? 'md:hidden' : ''}`}>
             <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">
               MANAGEMENT CONSOLE
             </span>
           </div>
+          {sidebarCollapsed && <div className="hidden md:block mx-2 mb-2 border-t border-neutral-800" />}
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             const Icon = item.icon;
@@ -1810,7 +1864,9 @@ export default function AdminPage() {
                   setActiveTab(item.id);
                   setIsMobileSidebarOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-left group active:scale-[0.98] cursor-pointer ${
+                title={sidebarCollapsed ? item.label : undefined}
+                aria-label={item.label}
+                className={`relative w-full flex items-center justify-between px-3.5 py-2.5 ${sidebarCollapsed ? 'md:justify-center md:px-0' : ''} rounded-xl text-xs font-bold transition-all text-left group active:scale-[0.98] cursor-pointer ${
                   isActive
                     ? 'bg-amber-400 text-neutral-950 font-black shadow-md shadow-amber-400/20 border border-amber-300'
                     : 'text-neutral-300 hover:text-white hover:bg-neutral-900/90 border border-transparent hover:border-neutral-800'
@@ -1822,18 +1878,27 @@ export default function AdminPage() {
                       isActive ? 'text-neutral-950 stroke-[2.5]' : 'text-neutral-400 group-hover:text-amber-400'
                     }`}
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className={`truncate ${sidebarCollapsed ? 'md:hidden' : ''}`}>{item.label}</span>
                 </div>
-                {item.badge}
+                {sidebarCollapsed ? (
+                  <>
+                    <span className="md:hidden">{item.badge}</span>
+                    {item.badge && (
+                      <span className="hidden md:block absolute top-1.5 right-2 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-neutral-950" />
+                    )}
+                  </>
+                ) : (
+                  item.badge
+                )}
               </button>
             );
           })}
         </div>
 
         {/* User Profile & Logout Bottom Section with Contrasting Card */}
-        <div className="p-4 border-t border-neutral-800/80 bg-neutral-950 shrink-0 safe-area-pb">
-          <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-md">
-            <div className="min-w-0 flex-1">
+        <div className={`p-4 border-t border-neutral-800/80 bg-neutral-950 shrink-0 safe-area-pb ${sidebarCollapsed ? 'md:px-3' : ''}`}>
+          <div className={`flex items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-md ${sidebarCollapsed ? 'md:p-1.5 md:justify-center' : ''}`}>
+            <div className={`min-w-0 flex-1 ${sidebarCollapsed ? 'md:hidden' : ''}`}>
               <span className="text-xs font-bold text-white block truncate">
                 {adminUser?.email || 'admin@dsstextiles.in'}
               </span>
@@ -1857,9 +1922,20 @@ export default function AdminPage() {
       <main className="flex-1 min-w-0 bg-neutral-50 min-h-screen flex flex-col pb-28 md:pb-20">
         {/* Desktop Top Header Bar */}
         <header className="hidden md:flex items-center justify-between px-8 py-4 bg-white border-b border-neutral-200 sticky top-0 z-30 shadow-xs">
-          <div>
+          <div className="flex items-center gap-4 min-w-0">
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="p-2.5 rounded-xl bg-neutral-100 hover:bg-amber-50 text-neutral-600 hover:text-amber-700 border border-neutral-200 hover:border-amber-200 transition-colors cursor-pointer shrink-0"
+            title={sidebarCollapsed ? 'Show sidebar (Ctrl+B)' : 'Hide sidebar (Ctrl+B)'}
+            aria-label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+            aria-expanded={!sidebarCollapsed}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">DB Admin</span>
+              <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">DSS Admin</span>
               <span className="text-xs text-neutral-300">/</span>
               <span className="text-xs font-black text-neutral-900 uppercase tracking-wider">
                 {currentTabLabel}
@@ -1868,6 +1944,7 @@ export default function AdminPage() {
             <h1 className="text-xl font-black text-neutral-900 tracking-tight mt-0.5">
               {currentTabLabel}
             </h1>
+          </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -2459,7 +2536,7 @@ export default function AdminPage() {
               <div>
                 <h2 className="text-2xl font-black text-neutral-900">Category & Collection Management</h2>
                 <p className="text-xs text-neutral-500">
-                  Organize streetwear apparel categories, descriptions, and storefront banners
+                  Organise sarees, kurtas, kidswear and other categories, their descriptions and storefront banners
                 </p>
               </div>
 
@@ -2477,7 +2554,7 @@ export default function AdminPage() {
                 <div key={cat.id} className="bg-white rounded-3xl border border-neutral-200 overflow-hidden shadow-sm flex flex-col justify-between">
                   <div>
                     {cat.imageUrl && (
-                      <img src={cat.imageUrl} alt={cat.name} className="w-full h-36 object-cover bg-neutral-100" />
+                      <img loading="lazy" decoding="async" src={cat.imageUrl} alt={cat.name} className="w-full h-36 object-cover bg-neutral-100" />
                     )}
                     <div className="p-5 space-y-2">
                       <div className="flex items-center justify-between">
@@ -2611,7 +2688,7 @@ export default function AdminPage() {
                       <tr key={p.id} className="hover:bg-neutral-50/80 transition-colors">
                         <td className="p-4 flex items-center gap-3">
                           {p.featuredImage && (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={p.featuredImage}
                               alt={p.title}
                               className="w-12 h-14 object-cover rounded-xl bg-neutral-100 shrink-0"
@@ -3371,7 +3448,7 @@ export default function AdminPage() {
                             <td className="p-4">
                               <div className="flex items-center gap-3">
                                 {v.featuredImage && (
-                                  <img src={v.featuredImage} alt={v.productTitle} className="w-10 h-10 object-cover rounded-xl border border-neutral-200 shrink-0" />
+                                  <img loading="lazy" decoding="async" src={v.featuredImage} alt={v.productTitle} className="w-10 h-10 object-cover rounded-xl border border-neutral-200 shrink-0" />
                                 )}
                                 <div>
                                   <p className="font-bold text-neutral-900 leading-snug">{v.productTitle}</p>
@@ -3506,6 +3583,13 @@ export default function AdminPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* HOME STUDIO TAB: arrange and edit the storefront home page */}
+        {activeTab === 'home-studio' && (
+          <TabErrorBoundary>
+            <HomeStudio token={token} showToast={showToast} />
+          </TabErrorBoundary>
         )}
 
         {/* BANNER STUDIO TAB */}
@@ -4246,7 +4330,7 @@ export default function AdminPage() {
                 </div>
                 {categoryForm.imageUrl && (
                   <div className="mt-2.5 flex items-center gap-3 p-2 bg-neutral-50 rounded-2xl border border-neutral-200">
-                    <img src={categoryForm.imageUrl} alt="Category preview" className="w-14 h-14 object-cover rounded-xl border border-neutral-200" />
+                    <img loading="lazy" decoding="async" src={categoryForm.imageUrl} alt="Category preview" className="w-14 h-14 object-cover rounded-xl border border-neutral-200" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[11px] font-bold text-neutral-800 truncate">{categoryForm.imageUrl}</p>
                       <button
@@ -4776,7 +4860,7 @@ export default function AdminPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Handpicked DB Signatures"
+                    placeholder="e.g. Woven to be remembered"
                     value={cmsSectionForm.title}
                     onChange={(e) => setCmsSectionForm({ ...cmsSectionForm, title: e.target.value })}
                     className="mt-1 w-full px-4 py-2.5 text-xs border border-neutral-300 rounded-2xl outline-hidden focus:border-black font-bold"
@@ -5086,7 +5170,7 @@ export default function AdminPage() {
                       }`}
                     >
                       <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-neutral-900 shrink-0">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={b.desktop_image_url}
                           alt={b.title}
                           className="w-full h-full object-cover"
@@ -5306,7 +5390,7 @@ export default function AdminPage() {
                       </div>
                       {bannerForm.desktop_image_url && (
                         <div className="relative aspect-16/9 rounded-xl overflow-hidden bg-black border border-neutral-200 group">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={bannerForm.desktop_image_url}
                             alt="Laptop Preview"
                             className="w-full h-full object-cover"
@@ -5360,7 +5444,7 @@ export default function AdminPage() {
                       </div>
                       {bannerForm.mobile_image_url ? (
                         <div className="relative h-28 aspect-4/5 rounded-xl overflow-hidden bg-black border border-neutral-200 mx-auto group">
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={bannerForm.mobile_image_url}
                             alt="Mobile Preview"
                             className="w-full h-full object-cover"
@@ -5418,7 +5502,7 @@ export default function AdminPage() {
 
                     {bannerPreviewMode === 'desktop' ? (
                       <div className="relative w-full aspect-16/9 rounded-2xl overflow-hidden bg-black border border-neutral-200 shadow-inner group">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={bannerForm.desktop_image_url}
                           alt="Live Desktop Preview"
                           className="w-full h-full object-cover"
@@ -5453,7 +5537,7 @@ export default function AdminPage() {
                       </div>
                     ) : (
                       <div className="relative w-56 aspect-4/5 rounded-2xl overflow-hidden bg-black border-2 border-neutral-800 shadow-xl mx-auto group">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={bannerForm.mobile_image_url || bannerForm.desktop_image_url}
                           alt="Live Mobile Preview"
                           className="w-full h-full object-cover"
@@ -5806,10 +5890,10 @@ export default function AdminPage() {
                   <p className="text-[10px] font-black uppercase tracking-wider text-neutral-500">RETURN TO (SHIPPER):</p>
                   <p className="font-black text-xs">{activeLabelData.label?.shipper?.name || 'DSS Dubai Sundar, Rasipuram'}</p>
                   <p className="text-neutral-600 text-[11px] leading-tight">
-                    {activeLabelData.label?.shipper?.address || '104 Silk Mill Road, DB Industrial Complex'}
+                    {activeLabelData.label?.shipper?.address || 'Rasipuram'}
                   </p>
                   <p className="text-[11px]">
-                    {activeLabelData.label?.shipper?.city || 'Coimbatore'}, Tamil Nadu - 641001
+                    {activeLabelData.label?.shipper?.city || 'Rasipuram'}, {activeLabelData.label?.shipper?.state || 'Tamil Nadu'} - {activeLabelData.label?.shipper?.pincode || '637408'}
                   </p>
                   <p className="text-neutral-600 font-mono text-[11px]">Phone: +91 98765 43210</p>
                 </div>

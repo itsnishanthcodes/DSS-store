@@ -172,6 +172,7 @@ export class CmsService {
          id, section_key, title, subtitle, section_type, sort_order, is_active,
          starts_at, ends_at, display_config, created_at, updated_at
        FROM homepage_sections
+       WHERE section_type <> 'home_studio'
        ORDER BY sort_order ASC, created_at ASC`,
     );
 

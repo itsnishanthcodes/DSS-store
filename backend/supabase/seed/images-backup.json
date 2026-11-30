@@ -1,0 +1,643 @@
+{
+  "savedAt": "2026-11-29T13:48:14.516Z",
+  "products": [
+    {
+      "handle": "anarkali-floral-kurti",
+      "images": [
+        "/seed/anarkali-floral-kurti.webp",
+        "/seed/anarkali-floral-kurti-fabric.webp"
+      ],
+      "featured_image": "/seed/anarkali-floral-kurti.webp",
+      "product_images": [
+        {
+          "url": "/seed/anarkali-floral-kurti.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/anarkali-floral-kurti-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "baby-cotton-romper",
+      "images": [
+        "/seed/baby-cotton-romper.webp",
+        "/seed/baby-cotton-romper-fabric.webp"
+      ],
+      "featured_image": "/seed/baby-cotton-romper.webp",
+      "product_images": [
+        {
+          "url": "/seed/baby-cotton-romper.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/baby-cotton-romper-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "banarasi-bridal-saree",
+      "images": [
+        "/seed/banarasi-bridal-saree.webp",
+        "/seed/banarasi-bridal-saree-fabric.webp"
+      ],
+      "featured_image": "/seed/banarasi-bridal-saree.webp",
+      "product_images": [
+        {
+          "url": "/seed/banarasi-bridal-saree.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/banarasi-bridal-saree-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "block-print-cotton-kurti",
+      "images": [
+        "/seed/block-print-cotton-kurti.webp",
+        "/seed/block-print-cotton-kurti-fabric.webp"
+      ],
+      "featured_image": "/seed/block-print-cotton-kurti.webp",
+      "product_images": [
+        {
+          "url": "/seed/block-print-cotton-kurti.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/block-print-cotton-kurti-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "boys-kurta-pyjama-set",
+      "images": [
+        "/seed/boys-kurta-pyjama-set.webp",
+        "/seed/boys-kurta-pyjama-set-fabric.webp"
+      ],
+      "featured_image": "/seed/boys-kurta-pyjama-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/boys-kurta-pyjama-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/boys-kurta-pyjama-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "chanderi-lehenga-set",
+      "images": [
+        "/seed/chanderi-lehenga-set.webp",
+        "/seed/chanderi-lehenga-set-fabric.webp"
+      ],
+      "featured_image": "/seed/chanderi-lehenga-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/chanderi-lehenga-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/chanderi-lehenga-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "checked-weekend-shirt",
+      "images": [
+        "/seed/checked-weekend-shirt.webp",
+        "/seed/checked-weekend-shirt-fabric.webp"
+      ],
+      "featured_image": "/seed/checked-weekend-shirt.webp",
+      "product_images": [
+        {
+          "url": "/seed/checked-weekend-shirt.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/checked-weekend-shirt-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "churidar-salwar-set",
+      "images": [
+        "/seed/churidar-salwar-set.webp",
+        "/seed/churidar-salwar-set-fabric.webp"
+      ],
+      "featured_image": "/seed/churidar-salwar-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/churidar-salwar-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/churidar-salwar-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "classic-white-formal-shirt",
+      "images": [
+        "/seed/classic-white-formal-shirt.webp",
+        "/seed/classic-white-formal-shirt-fabric.webp"
+      ],
+      "featured_image": "/seed/classic-white-formal-shirt.webp",
+      "product_images": [
+        {
+          "url": "/seed/classic-white-formal-shirt.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/classic-white-formal-shirt-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "cotton-sun-frock",
+      "images": [
+        "/seed/cotton-sun-frock.webp",
+        "/seed/cotton-sun-frock-fabric.webp"
+      ],
+      "featured_image": "/seed/cotton-sun-frock.webp",
+      "product_images": [
+        {
+          "url": "/seed/cotton-sun-frock.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/cotton-sun-frock-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "dino-print-play-set",
+      "images": [
+        "/seed/dino-print-play-set.webp",
+        "/seed/dino-print-play-set-fabric.webp"
+      ],
+      "featured_image": "/seed/dino-print-play-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/dino-print-play-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/dino-print-play-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "everyday-crew-tee",
+      "images": [
+        "/seed/everyday-crew-tee.webp",
+        "/seed/everyday-crew-tee-fabric.webp"
+      ],
+      "featured_image": "/seed/everyday-crew-tee.webp",
+      "product_images": [
+        {
+          "url": "/seed/everyday-crew-tee.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/everyday-crew-tee-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "floral-birthday-frock",
+      "images": [
+        "/seed/floral-birthday-frock.webp",
+        "/seed/floral-birthday-frock-fabric.webp"
+      ],
+      "featured_image": "/seed/floral-birthday-frock.webp",
+      "product_images": [
+        {
+          "url": "/seed/floral-birthday-frock.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/floral-birthday-frock-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "gold-border-cotton-veshti",
+      "images": [
+        "/seed/gold-border-cotton-veshti.webp",
+        "/seed/gold-border-cotton-veshti-fabric.webp"
+      ],
+      "featured_image": "/seed/gold-border-cotton-veshti.webp",
+      "product_images": [
+        {
+          "url": "/seed/gold-border-cotton-veshti.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/gold-border-cotton-veshti-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "indigo-handloom-shirt",
+      "images": [
+        "/seed/indigo-handloom-shirt.webp",
+        "/seed/indigo-handloom-shirt-fabric.webp"
+      ],
+      "featured_image": "/seed/indigo-handloom-shirt.webp",
+      "product_images": [
+        {
+          "url": "/seed/indigo-handloom-shirt.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/indigo-handloom-shirt-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "kanchipuram-silk-saree",
+      "images": [
+        "/seed/kanchipuram-silk-saree.webp",
+        "/seed/kanchipuram-silk-saree-fabric.webp"
+      ],
+      "featured_image": "/seed/kanchipuram-silk-saree.webp",
+      "product_images": [
+        {
+          "url": "/seed/kanchipuram-silk-saree.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/kanchipuram-silk-saree-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "linen-festive-kurta",
+      "images": [
+        "/seed/linen-festive-kurta.webp",
+        "/seed/linen-festive-kurta-fabric.webp"
+      ],
+      "featured_image": "/seed/linen-festive-kurta.webp",
+      "product_images": [
+        {
+          "url": "/seed/linen-festive-kurta.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/linen-festive-kurta-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "newborn-jhabla-set",
+      "images": [
+        "/seed/newborn-jhabla-set.webp",
+        "/seed/newborn-jhabla-set-fabric.webp"
+      ],
+      "featured_image": "/seed/newborn-jhabla-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/newborn-jhabla-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/newborn-jhabla-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "organza-floral-saree",
+      "images": [
+        "/seed/organza-floral-saree.webp",
+        "/seed/organza-floral-saree-fabric.webp"
+      ],
+      "featured_image": "/seed/organza-floral-saree.webp",
+      "product_images": [
+        {
+          "url": "/seed/organza-floral-saree.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/organza-floral-saree-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "rayon-striped-kurti",
+      "images": [
+        "/seed/rayon-striped-kurti.webp",
+        "/seed/rayon-striped-kurti-fabric.webp"
+      ],
+      "featured_image": "/seed/rayon-striped-kurti.webp",
+      "product_images": [
+        {
+          "url": "/seed/rayon-striped-kurti.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/rayon-striped-kurti-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "silk-blend-wedding-kurta",
+      "images": [
+        "/seed/silk-blend-wedding-kurta.webp",
+        "/seed/silk-blend-wedding-kurta-fabric.webp"
+      ],
+      "featured_image": "/seed/silk-blend-wedding-kurta.webp",
+      "product_images": [
+        {
+          "url": "/seed/silk-blend-wedding-kurta.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/silk-blend-wedding-kurta-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "silk-kara-veshti-set",
+      "images": [
+        "/seed/silk-kara-veshti-set.webp",
+        "/seed/silk-kara-veshti-set-fabric.webp"
+      ],
+      "featured_image": "/seed/silk-kara-veshti-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/silk-kara-veshti-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/silk-kara-veshti-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "silk-pattu-pavadai",
+      "images": [
+        "/seed/silk-pattu-pavadai.webp",
+        "/seed/silk-pattu-pavadai-fabric.webp"
+      ],
+      "featured_image": "/seed/silk-pattu-pavadai.webp",
+      "product_images": [
+        {
+          "url": "/seed/silk-pattu-pavadai.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/silk-pattu-pavadai-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "soft-cotton-daily-saree",
+      "images": [
+        "/seed/soft-cotton-daily-saree.webp",
+        "/seed/soft-cotton-daily-saree-fabric.webp"
+      ],
+      "featured_image": "/seed/soft-cotton-daily-saree.webp",
+      "product_images": [
+        {
+          "url": "/seed/soft-cotton-daily-saree.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/soft-cotton-daily-saree-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "stretch-cotton-chinos",
+      "images": [
+        "/seed/stretch-cotton-chinos.webp",
+        "/seed/stretch-cotton-chinos-fabric.webp"
+      ],
+      "featured_image": "/seed/stretch-cotton-chinos.webp",
+      "product_images": [
+        {
+          "url": "/seed/stretch-cotton-chinos.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/stretch-cotton-chinos-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "striped-polo-tee",
+      "images": [
+        "/seed/striped-polo-tee.webp",
+        "/seed/striped-polo-tee-fabric.webp"
+      ],
+      "featured_image": "/seed/striped-polo-tee.webp",
+      "product_images": [
+        {
+          "url": "/seed/striped-polo-tee.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/striped-polo-tee-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "tee-and-shorts-set",
+      "images": [
+        "/seed/tee-and-shorts-set.webp",
+        "/seed/tee-and-shorts-set-fabric.webp"
+      ],
+      "featured_image": "/seed/tee-and-shorts-set.webp",
+      "product_images": [
+        {
+          "url": "/seed/tee-and-shorts-set.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/tee-and-shorts-set-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "twirl-party-frock",
+      "images": [
+        "/seed/twirl-party-frock.webp",
+        "/seed/twirl-party-frock-fabric.webp"
+      ],
+      "featured_image": "/seed/twirl-party-frock.webp",
+      "product_images": [
+        {
+          "url": "/seed/twirl-party-frock.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/twirl-party-frock-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "handle": "wrap-midi-dress",
+      "images": [
+        "/seed/wrap-midi-dress.webp",
+        "/seed/wrap-midi-dress-fabric.webp"
+      ],
+      "featured_image": "/seed/wrap-midi-dress.webp",
+      "product_images": [
+        {
+          "url": "/seed/wrap-midi-dress.webp",
+          "position": 0,
+          "is_primary": true
+        },
+        {
+          "url": "/seed/wrap-midi-dress-fabric.webp",
+          "position": 1,
+          "is_primary": false
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "slug": "mens-shirts",
+      "image_url": "/seed/cat-mens-shirts.webp"
+    },
+    {
+      "slug": "mens-tshirts",
+      "image_url": "/seed/cat-mens-tshirts.webp"
+    },
+    {
+      "slug": "mens-kurtas",
+      "image_url": "/seed/cat-mens-kurtas.webp"
+    },
+    {
+      "slug": "mens-trousers",
+      "image_url": "/seed/cat-mens-trousers.webp"
+    },
+    {
+      "slug": "veshtis",
+      "image_url": "/seed/cat-veshtis.webp"
+    },
+    {
+      "slug": "sarees",
+      "image_url": "/seed/cat-sarees.webp"
+    },
+    {
+      "slug": "kurtis",
+      "image_url": "/seed/cat-kurtis.webp"
+    },
+    {
+      "slug": "salwar-sets",
+      "image_url": "/seed/cat-salwar-sets.webp"
+    },
+    {
+      "slug": "lehengas",
+      "image_url": "/seed/cat-lehengas.webp"
+    },
+    {
+      "slug": "womens-dresses",
+      "image_url": "/seed/cat-womens-dresses.webp"
+    },
+    {
+      "slug": "girls-frocks",
+      "image_url": "/seed/cat-girls-frocks.webp"
+    },
+    {
+      "slug": "boys-sets",
+      "image_url": "/seed/cat-boys-sets.webp"
+    },
+    {
+      "slug": "kids-ethnic",
+      "image_url": "/seed/cat-kids-ethnic.webp"
+    },
+    {
+      "slug": "babywear",
+      "image_url": "/seed/cat-babywear.webp"
+    }
+  ]
+}

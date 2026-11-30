@@ -23,7 +23,8 @@ import {
   Upload,
   ChevronRight,
 } from 'lucide-react';
-import { API_BASE } from '../config/api';
+import { API_BASE } from '../config/api';
+import { buildUploadForm } from '../lib/imageUpload';
 
 export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSections = [] }) {
   const [bannersData, setBannersData] = useState([]);
@@ -232,9 +233,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
 
     try {
       const authToken = tokenProp || localStorage.getItem('dss_admin_token') || '';
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('bucket', 'banners');
+      const formData = await buildUploadForm(file, 'banners');
 
       const res = await fetch(`${API_BASE}/admin/upload`, {
         method: 'POST',
@@ -242,7 +241,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
         body: formData,
       });
 
-      if (!res.ok) throw new Error('Upload failed');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || 'Upload failed');
       const data = await res.json();
       if (data.url) {
         setCustomBannerForm((prev) => ({
@@ -287,7 +286,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
       desktopUrl: fullImgUrl,
       mobileUrl: fullImgUrl,
     }));
-    setDeployToast(`✓ Selected catalog photo #${asset.index} (${asset.category?.replace('_', ' ') || 'streetwear'})`);
+    setDeployToast(`✓ Selected catalog photo #${asset.index} (${asset.category?.replace('_', ' ') || 'collection'})`);
     setTimeout(() => {
       const previewBox = document.getElementById('custom-banner-preview-box');
       if (previewBox) {
@@ -319,7 +318,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
   const templates = [
     { id: 'all', label: 'All Templates' },
     { id: 'editorial_campaign', label: 'Editorial Campaign' },
-    { id: 'streetwear_poster', label: 'Streetwear Poster' },
+    { id: 'streetwear_poster', label: 'Festive Poster' },
     { id: 'floating_composition', label: 'Floating Composition' },
     { id: 'minimal_campaign', label: 'Minimal Product' },
     { id: 'collection_showcase', label: 'Collection Showcase' },
@@ -761,7 +760,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
                     </div>
                     {customBannerForm.desktopUrl && (
                       <div className="relative aspect-16/9 rounded-xl overflow-hidden bg-black border border-neutral-800">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={customBannerForm.desktopUrl}
                           alt="Desktop Preview"
                           className="w-full h-full object-cover"
@@ -810,7 +809,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
                     </div>
                     {customBannerForm.mobileUrl ? (
                       <div className="relative h-28 aspect-4/5 rounded-xl overflow-hidden bg-black border border-neutral-800 mx-auto">
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={customBannerForm.mobileUrl}
                           alt="Mobile Preview"
                           className="w-full h-full object-cover"
@@ -852,7 +851,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
                   </div>
                 ) : customPreviewDevice === 'desktop' ? (
                   <div className="relative w-full aspect-16/9 max-h-[360px] rounded-2xl overflow-hidden bg-black border border-neutral-800 shadow-2xl">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={customBannerForm.desktopUrl}
                       alt="Desktop Banner"
                       className="w-full h-full object-cover"
@@ -883,7 +882,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
                   </div>
                 ) : (
                   <div className="relative w-64 aspect-4/5 rounded-[2rem] overflow-hidden bg-black border-4 border-neutral-800 shadow-2xl mx-auto">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={customBannerForm.mobileUrl || customBannerForm.desktopUrl}
                       alt="Mobile Banner"
                       className="w-full h-full object-cover"

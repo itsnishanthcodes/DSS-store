@@ -17,7 +17,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
-import { API_BASE } from '../config/api';
+import { useSeo, productJsonLd, productShareUrl } from '../lib/seo';
+import { API_BASE, thumbUrl, thumbFallback } from '../config/api';
 import SizeChartModal from '../components/SizeChartModal';
 import { productDepartment } from '../lib/departments';
 import ProductCard from '../components/ProductCard';
@@ -106,6 +107,21 @@ export default function ProductDetailPage({ productHandle }) {
   }, [product?.id]);
 
   const [addedSuccess, setAddedSuccess] = useState(false);
+
+  // SEO: only describe the product when the URL really matches it (the page falls back to
+  // the first product for unknown handles; that fallback must not be indexed).
+  const seoProduct = products.find((p) => p.handle === productHandle || p.id === productHandle) || null;
+  useSeo({
+    title: seoProduct?.title,
+    description: seoProduct
+      ? `${seoProduct.title}${seoProduct.fabric ? `, ${seoProduct.fabric}` : ''}. ₹${Number(seoProduct.price || 0).toLocaleString('en-IN')} at DSS Dubai Sundar, Rasipuram. ${seoProduct.description || ''}`
+      : undefined,
+    image: seoProduct?.images?.[0] || seoProduct?.featuredImage,
+    path: seoProduct ? `/product/${encodeURIComponent(seoProduct.handle)}` : undefined,
+    type: seoProduct ? 'product' : 'website',
+    jsonLd: seoProduct ? productJsonLd(seoProduct) : null,
+    noindex: !seoProduct && products.length > 0,
+  });
 
   if (!product) {
     return (
@@ -230,55 +246,58 @@ export default function ProductDetailPage({ productHandle }) {
 
       {/* Main PDP Grid: Gallery (Left) & Buy Box (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
-        {/* Left Column: Media Gallery with Curvy Corners */}
-        <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 items-start">
-          {/* Vertical Thumbnail Strip */}
-          <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-y-auto no-scrollbar w-full sm:w-20 sm:max-h-[580px] p-0.5">
+        {/* Left Column: arched media gallery. The thumbnails sit in their own
+            column with a fixed gap, and the tags and wishlist button sit in the
+            square lower corners so the arch never clips them. */}
+        <div className="lg:col-span-7 ds-pdp-gal">
+          <div className="ds-pdp-gal__thumbs" role="tablist" aria-label="Product images">
             {images.map((img, idx) => (
               <button
                 key={idx}
+                type="button"
+                role="tab"
+                aria-selected={activeImageIndex === idx}
+                aria-label={`Image ${idx + 1}`}
                 onClick={() => setActiveImageIndex(idx)}
-                className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 flex-shrink-0 transition-all duration-300 ${
-                  activeImageIndex === idx
-                    ? 'border-black ring-2 ring-black/20 shadow-md scale-102'
-                    : 'border-transparent opacity-70 hover:opacity-100'
-                }`}
+                className={`ds-pdp-gal__thumb ${activeImageIndex === idx ? 'is-on' : ''}`}
               >
-                <img src={img} alt="" className="w-full h-full object-cover object-top" />
+                <img src={thumbUrl(img)} onError={thumbFallback(img)} alt="" loading="lazy" decoding="async" width="72" height="96" />
               </button>
             ))}
           </div>
 
-          {/* Large Main Image Preview with Curvy 3xl Edge & Zoom */}
-          <div className="ds-pdp-arch relative flex-1 w-full aspect-3/4 overflow-hidden bg-neutral-100 shadow-lg group">
-            <img
-              src={images[activeImageIndex]}
-              alt={product.title}
-              className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-108"
-            />
-            <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10 pointer-events-none">
-              {discountPercent && (
-                <span className="shimmer-effect px-3 py-1 text-xs font-black uppercase tracking-wider text-white bg-red-600 rounded-full shadow-md">
-                  {discountPercent}% OFF
-                </span>
-              )}
-              {product?.fabric && product.fabric.trim() && (
-                <span className="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-black bg-amber-400 rounded-full shadow-md max-w-[220px] truncate">
-                  {product.fabric}
-                </span>
-              )}
+          <div className="ds-pdp-gal__stage">
+            <div className="ds-pdp-arch ds-pdp-gal__main group">
+              <img
+                src={images[activeImageIndex]}
+                alt={product.title}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                width="1200"
+                height="1500"
+                className="transition-transform duration-700 ease-out group-hover:scale-105"
+              />
             </div>
 
+            {(discountPercent || (product?.fabric && product.fabric.trim())) && (
+              <div className="ds-pdp-gal__tags">
+                {discountPercent && (
+                  <span className="shimmer-effect ds-pdp-gal__tag is-sale">{discountPercent}% OFF</span>
+                )}
+                {product?.fabric && product.fabric.trim() && (
+                  <span className="ds-pdp-gal__tag is-fabric" title={product.fabric}>{product.fabric}</span>
+                )}
+              </div>
+            )}
+
             <button
+              type="button"
               onClick={() => toggleWishlist(product.id)}
-              className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/90 hover:bg-white text-neutral-800 hover:text-red-600 shadow-md backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-90"
-              aria-label="Wishlist"
+              className="ds-pdp-gal__wish"
+              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
             >
-              <Heart
-                className={`w-5 h-5 transition-colors ${
-                  isWishlisted ? 'fill-red-600 text-red-600' : 'text-neutral-700'
-                }`}
-              />
+              <Heart className={`w-5 h-5 transition-colors ${isWishlisted ? 'fill-red-600 text-red-600' : 'text-neutral-700'}`} />
             </button>
           </div>
         </div>
@@ -306,6 +325,16 @@ export default function ProductDetailPage({ productHandle }) {
                   ? `(${reviewsData.totalReviews} verified ${reviewsData.totalReviews === 1 ? 'review' : 'reviews'})`
                   : 'Be the first to review'}
               </span>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${product.title} – ₹${Number(product.price || 0).toLocaleString('en-IN')} at DSS Dubai Sundar\n${productShareUrl(product.handle)}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-200 text-xs font-black text-neutral-700 hover:border-emerald-500 hover:text-emerald-700 transition-colors"
+                aria-label={`Share ${product.title} on WhatsApp`}
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Share on WhatsApp
+              </a>
             </div>
           </div>
 
@@ -544,7 +573,7 @@ export default function ProductDetailPage({ productHandle }) {
           <TempleBorder className="ds-temple--sm" />
           <div className="ds-pdp-weave__in">
             <div className="ds-pdp-weave__img">
-              <img src={images[1] || weave.img} alt={`${weave.name} close-up`} loading="lazy" />
+              <img src={images[1] || weave.img} alt={`${weave.name} close-up`} loading="lazy" decoding="async" />
             </div>
             <div className="ds-pdp-weave__tx">
               <p className="ds-eyebrow">
@@ -782,7 +811,7 @@ export default function ProductDetailPage({ productHandle }) {
                     type="text"
                     value={newReview.orderNumber}
                     onChange={(e) => setNewReview({ ...newReview, orderNumber: e.target.value })}
-                    placeholder="e.g. DB-104928"
+                    placeholder="e.g. DSS-7K2QX9MPLA"
                     className="mt-1 w-full px-4 py-2.5 text-xs border border-neutral-300 rounded-2xl outline-hidden focus:border-black font-semibold"
                   />
                   <p className="text-[10px] text-neutral-400 mt-0.5">Enter order number to display a "Verified Buyer" badge</p>

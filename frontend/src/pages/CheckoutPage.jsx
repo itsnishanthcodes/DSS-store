@@ -21,6 +21,7 @@ import {
   Edit3
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo } from '../lib/seo';
 import { API_BASE } from '../config/api';
 
 const loadRazorpayScript = () => {
@@ -48,6 +49,7 @@ const loadRazorpayScript = () => {
 };
 
 export default function CheckoutPage() {
+  useSeo({ title: 'Checkout', path: '/checkout', noindex: true });
   const {
     cart,
     grandTotal,
@@ -923,7 +925,7 @@ export default function CheckoutPage() {
                     </p>
                     <div className="pt-1 flex items-center gap-1.5 text-[11px] font-bold text-amber-700">
                       <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Extra 10% instant discount on prepaid with code <strong>DB10</strong> or <strong>PREPAID10</strong></span>
+                      <span>Extra 10% instant discount on prepaid with code <strong>DSS10</strong> or <strong>PREPAID10</strong></span>
                     </div>
                   </div>
                 </label>
@@ -1005,7 +1007,7 @@ export default function CheckoutPage() {
               <div className="space-y-3 max-h-80 overflow-y-auto pr-1 no-scrollbar">
                 {cart.map((item) => (
                   <div key={item.cartItemId} className="flex items-center gap-3 p-2.5 bg-neutral-900 rounded-2xl border border-neutral-800">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={item.image || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800'}
                       alt={item.title}
                       className="w-14 h-16 object-cover rounded-xl border border-neutral-700 flex-shrink-0"
@@ -1090,7 +1092,7 @@ export default function CheckoutPage() {
                       type="text"
                       value={couponInput}
                       onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                      placeholder="Enter Coupon (e.g. DB10)"
+                      placeholder="Enter Coupon (e.g. DSS10)"
                       className="flex-1 px-4 py-2.5 text-xs border border-neutral-700 bg-neutral-900 rounded-full outline-hidden focus:border-red-500 uppercase font-mono font-bold text-white placeholder-neutral-500"
                     />
                     <button

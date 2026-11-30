@@ -1,14 +1,16 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Truck, RefreshCw, Banknote, Ruler } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Truck, RefreshCw, Banknote, Ruler, Gift, ShieldCheck, Heart, Sparkles, Store, Scissors, Phone, Award } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useShop } from '../context/ShopContext';
+import { useShop } from '../context/ShopContext';
+import { useSeo, storeJsonLd } from '../lib/seo';
 import { useTheme } from '../context/ThemeContext';
 import { API_BASE } from '../config/api';
 import ProductCard from '../components/ProductCard';
+import CatalogError, { useCatalogFailed } from '../components/CatalogError';
 import { DEPARTMENTS, productDepartment, deptColor, getDepartment } from '../lib/departments';
 import { SectionTitle, TempleBorder, Toran, KolamMark } from '../components/Heritage';
-import { OCCASIONS, WEAVES, FESTIVALS, SILK_CARE, currentFestivalIndex } from '../lib/heritage';
+import { resolveHome, pickProducts, linkTarget } from '../lib/homeStudio';
 import '../styles/home.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,22 +19,6 @@ const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const FABRICS = ['Kanchipuram silk', 'Pure cotton', 'Chettinad cotton', 'Handloom', 'Banarasi', 'Chanderi', 'Mulberry silk', 'Linen', 'Organza', 'Muslin', 'Zari', 'Khadi'];
-
-const DOORS = [
-  { id: 'men', art: '/seed/indigo-handloom-shirt.webp', line: 'Shirts, kurtas, veshtis' },
-  { id: 'women', art: '/seed/kanchipuram-silk-saree.webp', line: 'Sarees, kurtis, lehengas' },
-  { id: 'kids', art: '/seed/twirl-party-frock.webp', line: 'Frocks, sets, babywear' },
-];
-
-
-const FAQS = [
-  ['Do you have sizes for kids and babies?', 'Yes. Kids sizes go by age, from newborn up to 12 years, and every product page shows its size chart.'],
-  ['How long does delivery take?', 'Orders leave our store within one working day. Tamil Nadu usually gets them in 1 to 2 days, metros in 2 to 3 days and the rest of India in 3 to 5 days.'],
-  ['Is cash on delivery available?', 'Yes, on almost every serviceable pin code in India. Pay by cash or UPI when your parcel arrives.'],
-  ['Can I exchange a size?', 'Yes. Ask within 7 days for a doorstep exchange. Sarees and fabrics must be unused, with tags.'],
-  ['Can I see the sarees in person?', 'Of course. Visit our store in Rasipuram, or message us on WhatsApp for a video call of the collection.'],
-];
-
 
 /* ---------- small pieces ---------- */
 function SplitTitle({ lines, className = 'ds-h1', as: Tag = 'h1' }) {
@@ -56,7 +42,7 @@ function SectionHead({ ta, kicker, title, script, children, center }) {
 }
 
 /* ---------- 1. Hero with three department doors ---------- */
-function Hero({ productCount, navigate }) {
+function Hero({ cfg, productCount, navigate }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -88,15 +74,12 @@ function Hero({ productCount, navigate }) {
           <div>
             <p className="ds-eyebrow ds-reveal">
               <KolamMark size={28} />
-              <span>DSS Dubai Sundar, Rasipuram</span>
+              <span>{cfg.kicker}</span>
             </p>
-            <SplitTitle lines={[<>Woven for every</>, <span className="ds-script" key="g">generation</span>]} />
+            <SplitTitle lines={[<>{cfg.title}</>, <span className="ds-script" key="g">{cfg.script}</span>]} />
           </div>
           <div className="ds-hero__side ds-reveal">
-            <p className="ds-lead">
-              From the bride's Kanchipuram silk to the groom's kara veshti and the little one's first pattu pavadai.
-              A family textile store from Rasipuram, now open online.
-            </p>
+            <p className="ds-lead">{cfg.lead}</p>
             <div className="ds-hero__stats">
               <div>
                 <b>{productCount}+</b>
@@ -114,12 +97,22 @@ function Hero({ productCount, navigate }) {
           </div>
         </div>
         <div className="ds-doors">
-          {DOORS.map((d) => {
-            const dep = getDepartment(d.id);
+          {cfg.doors.map((d, i) => {
+            const dep = getDepartment(d.dept);
+            if (!dep) return null;
             return (
-              <button type="button" key={d.id} className="ds-door" style={{ '--c': deptColor(d.id) }} onClick={() => navigate('department', d.id)}>
+              <button type="button" key={d.dept} className="ds-door" style={{ '--c': deptColor(d.dept) }} onClick={() => navigate('department', d.dept)}>
                 <span className="ds-door__ring" />
-                <img className="ds-door__art" src={d.art} alt="" />
+                {d.image && (
+                  <img
+                    className="ds-door__art"
+                    src={d.image}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority={i === 0 ? 'high' : 'auto'}
+                  />
+                )}
                 <span className="ds-door__name">{dep.name}</span>
                 <span className="ds-door__row">
                   {d.line}
@@ -137,7 +130,7 @@ function Hero({ productCount, navigate }) {
 }
 
 /* ---------- 2. Scroll walkthrough: thread to wardrobe ---------- */
-function Walkthrough({ navigate }) {
+function Walkthrough({ cfg, navigate }) {
   const root = useRef(null);
   const [step, setStep] = useState(0);
   const steps = [
@@ -205,11 +198,10 @@ function Walkthrough({ navigate }) {
         <div>
           <p className="ds-eyebrow" style={{ margin: 0 }}>
             <KolamMark size={26} className="is-in" />
-            <span>From the loom</span>
+            <span>{cfg.kicker}</span>
           </p>
           <h2 className="ds-h2" style={{ marginTop: 8 }}>
-            From thread <br />
-            to <span className="ds-script">wardrobe</span>
+            {cfg.title} <span className="ds-script">{cfg.script}</span>
           </h2>
           <ol className="ds-walk__steps">
             {steps.map(([t, d], i) => (
@@ -242,11 +234,11 @@ function Walkthrough({ navigate }) {
               {weave.h.map((r, i) => (
                 <rect key={`h${i}`} className="wh" x="330" y={r.y} width="330" height="4" rx="1" fill={r.c} opacity="0.9" />
               ))}
-              <image className="ds-weave__photo" href="/seed/kanchipuram-silk-saree-fabric.webp" x="330" y="140" width="330" height="272" preserveAspectRatio="xMidYMid slice" opacity="0" />
+              <image className="ds-weave__photo" href="/assets/home/weave-kanchipuram.webp" x="330" y="140" width="330" height="272" preserveAspectRatio="xMidYMid slice" opacity="0" />
             </g>
             {['shirt', 'saree', 'frock'].map((g, i) => (
               <g key={g} className="gm">
-                <image href={`/seed/art-${g}.webp`} x="400" y="120" width="200" height="250" />
+                <image href={`/assets/home/walk-${g}.webp`} x="400" y="120" width="200" height="250" />
                 <text x="500" y="410" textAnchor="middle" fill="var(--ds-ink)" style={{ font: '700 30px var(--ds-font-display)' }}>
                   {['Men', 'Women', 'Kids'][i]}
                 </text>
@@ -267,7 +259,7 @@ function Walkthrough({ navigate }) {
 }
 
 /* ---------- 3. Curvy category path ---------- */
-function CurvyCategories({ collections, navigate }) {
+function CurvyCategories({ cfg, collections, navigate }) {
   const box = useRef(null);
   const [path, setPath] = useState('');
   const cats = useMemo(() => {
@@ -286,6 +278,7 @@ function CurvyCategories({ collections, navigate }) {
       ctx?.revert();
       const blobs = [...el.querySelectorAll('.ds-blob')];
       if (el.clientWidth < 860) {
+        el.style.height = '';
         setPath('');
         blobs.forEach((b) => {
           b.style.left = '';
@@ -294,17 +287,50 @@ function CurvyCategories({ collections, navigate }) {
         return;
       }
       const W = el.clientWidth;
-      const d = `M ${W * 0.02} 150 C ${W * 0.55} 60, ${W * 0.96} 140, ${W * 0.9} 350 S ${W * 0.2} 440, ${W * 0.12} 620 S ${W * 0.62} 770, ${W * 0.9} 840 S ${W * 0.7} 1070, ${W * 0.42} 1070`;
+      // Fixed serpentine anchors (3 per row) so cards never collide,
+      // with a smooth thread drawn through them and U-turns at the edges.
+      const XS = [0.16, 0.5, 0.84];
+      const ROW = 370;
+      const anchors = blobs.map((_, i) => {
+        const r = Math.floor(i / 3);
+        const c = i % 3;
+        const x = (r % 2 === 0 ? XS[c] : XS[2 - c]) * W;
+        const y = 150 + r * ROW + (c === 1 ? (r % 2 ? -46 : 46) : 0);
+        return { x, y };
+      });
+      const pts = [{ x: W * 0.0, y: 90 }];
+      anchors.forEach((a, i) => {
+        pts.push(a);
+        const r = Math.floor(i / 3);
+        if (i % 3 === 2 && i < anchors.length - 1) pts.push({ x: (r % 2 === 0 ? 0.98 : 0.02) * W, y: 150 + r * ROW + ROW / 2 });
+      });
+      const last = anchors[anchors.length - 1] || { x: W / 2, y: 150 };
+      const lr = Math.floor((anchors.length - 1) / 3);
+      pts.push({ x: last.x + (lr % 2 === 0 ? 1 : -1) * W * 0.12, y: last.y + 120 });
+      // Catmull-Rom through the points, as cubic Beziers
+      let d = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2] || p2;
+        d += ` C ${p1.x + (p2.x - p0.x) / 6} ${p1.y + (p2.y - p0.y) / 6}, ${p2.x - (p3.x - p1.x) / 6} ${p2.y - (p3.y - p1.y) / 6}, ${p2.x} ${p2.y}`;
+      }
+      el.style.height = `${Math.max(...anchors.map((a) => a.y), 150) + 210}px`;
       setPath(d);
       requestAnimationFrame(() => {
         const p = el.querySelector('.ds-curvy__live');
         if (!p) return;
         const L = p.getTotalLength();
-        const fr = blobs.map((b, i) => (i + 0.55) / (blobs.length + 0.1));
+        // where along the thread each card sits, for the scroll timing
+        const samples = Array.from({ length: 300 }, (_, k) => {
+          const q = p.getPointAtLength((L * k) / 299);
+          return { f: k / 299, x: q.x, y: q.y };
+        });
+        const fr = anchors.map((a) => samples.reduce((best, sp) => (Math.hypot(sp.x - a.x, sp.y - a.y) < Math.hypot(best.x - a.x, best.y - a.y) ? sp : best)).f);
         blobs.forEach((b, i) => {
-          const pt = p.getPointAtLength(L * fr[i]);
-          b.style.left = `${pt.x}px`;
-          b.style.top = `${pt.y}px`;
+          b.style.left = `${anchors[i].x}px`;
+          b.style.top = `${anchors[i].y}px`;
         });
         if (prefersReduced()) return;
         ctx = gsap.context(() => {
@@ -328,7 +354,7 @@ function CurvyCategories({ collections, navigate }) {
   return (
     <section className="ds-band">
       <div className="ds-wrap">
-        <SectionHead kicker="Follow the thread" title="Shop by" script="category">
+        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script}>
           <button type="button" className="ds-btn ds-btn--ghost" onClick={() => navigate('collection', 'all')}>
             All categories <ArrowRight />
           </button>
@@ -354,7 +380,7 @@ function CurvyCategories({ collections, navigate }) {
 }
 
 /* ---------- 4. Curved wall of signature pieces ---------- */
-function ArcCarousel({ items, navigate }) {
+function ArcCarousel({ cfg, items, navigate }) {
   const track = useRef(null);
   useEffect(() => {
     const el = track.current;
@@ -389,7 +415,7 @@ function ArcCarousel({ items, navigate }) {
   return (
     <section className="ds-band" style={{ paddingBottom: 0 }}>
       <div className="ds-wrap">
-        <SectionHead kicker="DSS signatures" title="Woven to be" script="remembered">
+        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script}>
           <div className="ds-arc__nav">
             <button type="button" aria-label="Previous" onClick={() => nudge(-1)}>
               <ChevronLeft />
@@ -428,8 +454,17 @@ function ArcCarousel({ items, navigate }) {
 }
 
 /* ---------- 5. Festive band with wavy edges ---------- */
-function FestiveBand({ items, navigate }) {
-  const nowIdx = currentFestivalIndex();
+function festivalNow(calendar, date = new Date()) {
+  const m = date.getMonth();
+  const i = calendar.findIndex((f) => (f.months || []).includes(m));
+  if (i >= 0) return i;
+  const next = calendar.findIndex((f) => (f.months || [])[0] > m);
+  return next >= 0 ? next : 0;
+}
+
+function FestiveBand({ cfg, items, navigate }) {
+  const calendar = cfg.calendar || [];
+  const nowIdx = festivalNow(calendar);
   if (!items.length) return null;
   const loop = [...items, ...items];
   return (
@@ -439,14 +474,14 @@ function FestiveBand({ items, navigate }) {
         <div className="ds-reveal">
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)' }}>
             <KolamMark size={26} className="is-in" />
-            <span>Festivals through the year</span>
+            <span>{cfg.kicker}</span>
           </p>
           <h2 className="ds-h2">
-            A season for <span className="ds-script">every silk</span>
+            {cfg.title} <span className="ds-script">{cfg.script}</span>
           </h2>
           <ol className="ds-cal">
-            {FESTIVALS.map((f, i) => (
-              <li key={f.month} className={i === nowIdx ? 'is-now' : ''}>
+            {calendar.map((f, i) => (
+              <li key={f.id || i} className={i === nowIdx ? 'is-now' : ''}>
                 <span className="ds-cal__m">
                   <b>{f.month}</b>
                   <small>{f.when}</small>
@@ -512,18 +547,20 @@ function CmsBanners({ banners, navigate }) {
 }
 
 /* ---------- Life's auspicious moments ---------- */
-function Occasions({ navigate }) {
+function Occasions({ cfg, navigate }) {
   return (
     <section className="ds-band ds-occasions">
       <div className="ds-wrap">
-        <SectionHead kicker="Dressed for life's moments" title="For every" script="occasion" center />
-        <p className="ds-lead ds-reveal" style={{ margin: '-6px auto 34px', textAlign: 'center' }}>
-          Families come to us for the days they will remember. Here is what we keep ready for each one.
-        </p>
+        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script} center />
+        {cfg.lead && (
+          <p className="ds-lead ds-reveal" style={{ margin: '-6px auto 34px', textAlign: 'center' }}>
+            {cfg.lead}
+          </p>
+        )}
         <div className="ds-occ6">
-          {OCCASIONS.map((o, i) => (
-            <button type="button" key={o.id} className="ds-occ6__card ds-reveal" style={{ transitionDelay: `${(i % 3) * 0.08}s` }} onClick={() => navigate(...o.to)}>
-              <img src={o.img} alt="" loading="lazy" />
+          {cfg.items.map((o, i) => (
+            <button type="button" key={o.id || i} className="ds-occ6__card ds-reveal" style={{ transitionDelay: `${(i % 3) * 0.08}s` }} onClick={() => navigate(...linkTarget(o.link))}>
+              {o.image ? <img src={o.image} alt="" loading="lazy" /> : <span className="ds-occ6__noimg" />}
               <span className="ds-occ6__body">
                 <b>{o.name}</b>
                 <small>{o.line}</small>
@@ -540,17 +577,19 @@ function Occasions({ navigate }) {
 }
 
 /* ---------- Know your weave ---------- */
-function WeaveGuide({ navigate }) {
+function WeaveGuide({ cfg, navigate }) {
   const [active, setActive] = useState(0);
-  const w = WEAVES[active];
+  const items = cfg.items || [];
+  const w = items[Math.min(active, items.length - 1)];
+  if (!w) return null;
   return (
     <section className="ds-band ds-weaves">
       <div className="ds-wrap">
-        <SectionHead kicker="Know your weave" title="The story in" script="every thread" />
+        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script} />
         <div className="ds-weaves__grid">
           <div className="ds-weaves__list" role="tablist" aria-label="Weaves">
-            {WEAVES.map((x, i) => (
-              <button type="button" role="tab" aria-selected={i === active} key={x.id} className={i === active ? 'is-on' : ''} onClick={() => setActive(i)} onMouseEnter={() => setActive(i)}>
+            {items.map((x, i) => (
+              <button type="button" role="tab" aria-selected={x === w} key={x.id || i} className={x === w ? 'is-on' : ''} onClick={() => setActive(i)} onMouseEnter={() => setActive(i)}>
                 <span className="ds-weaves__no">{String(i + 1).padStart(2, '0')}</span>
                 <span>
                   <b>{x.name}</b>
@@ -558,10 +597,10 @@ function WeaveGuide({ navigate }) {
               </button>
             ))}
           </div>
-          <div className="ds-weaves__view" key={w.id}>
+          <div className="ds-weaves__view" key={w.id || active}>
             <div className="ds-weaves__img">
-              <img src={w.img} alt={`${w.name} fabric close-up`} loading="lazy" />
-              <span className="ds-weaves__from">{w.from}</span>
+              {w.image && <img src={w.image} alt={`${w.name} fabric close-up`} loading="lazy" />}
+              {w.from && <span className="ds-weaves__from">{w.from}</span>}
             </div>
             <div className="ds-weaves__tx">
               <h3 className="ds-h3">{w.name}</h3>
@@ -576,7 +615,7 @@ function WeaveGuide({ navigate }) {
                   <dd>{w.care}</dd>
                 </div>
               </dl>
-              <button type="button" className="ds-btn ds-btn--ghost" onClick={() => navigate('product', w.product)}>
+              <button type="button" className="ds-btn ds-btn--ghost" onClick={() => navigate(...linkTarget(w.link))}>
                 See it in store <ArrowRight />
               </button>
             </div>
@@ -588,51 +627,48 @@ function WeaveGuide({ navigate }) {
 }
 
 /* ---------- Our promise ---------- */
-const PROMISES = [
-  [Banknote, 'Honest prices', 'Bought straight from weavers and mills. Cash on delivery across India.'],
-  [RefreshCw, '7-day exchange', 'Wrong size? We pick it up from your doorstep.'],
-  [Truck, 'Ships in a day', 'Packed in Rasipuram, at your door in 1 to 5 days.'],
-  [Ruler, 'Every age, every size', 'From a newborn jhabla to 3XL, with a size chart on every piece.'],
-];
+const PROMISE_ICON = { banknote: Banknote, refresh: RefreshCw, truck: Truck, ruler: Ruler, gift: Gift, shield: ShieldCheck, heart: Heart, sparkles: Sparkles, store: Store, scissors: Scissors, phone: Phone, award: Award };
 
-function PromiseRow() {
+function PromiseRow({ cfg }) {
+  const items = cfg.items || [];
+  if (!items.length) return null;
   return (
     <section className="ds-band" style={{ paddingTop: 0 }}>
-      <div className="ds-wrap ds-promise">
-        {PROMISES.map(([Icon, t, d]) => (
-          <div key={t} className="ds-promise__item ds-reveal">
-            <span className="ds-promise__icon">
-              <Icon size={22} />
-            </span>
-            <b>{t}</b>
-            <span>{d}</span>
-          </div>
-        ))}
+      <div className="ds-wrap ds-promise" style={{ '--n': items.length }}>
+        {items.map((it, i) => {
+          const Icon = PROMISE_ICON[it.icon] || Sparkles;
+          return (
+            <div key={it.id || i} className="ds-promise__item ds-reveal">
+              <span className="ds-promise__icon">
+                <Icon size={22} />
+              </span>
+              <b>{it.title}</b>
+              <span>{it.text}</span>
+            </div>
+          );
+        })}
       </div>
     </section>
   );
 }
 
 /* ---------- Heritage: emblem + silk care ---------- */
-function Heritage({ navigate }) {
+function Heritage({ cfg, navigate }) {
   return (
     <section className="ds-band ds-heritage">
       <TempleBorder className="ds-heritage__edge" />
       <div className="ds-wrap ds-heritage__in">
         <div className="ds-heritage__emblem ds-reveal">
           <div className="ds-heritage__seal">
-            <img src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
+            <img loading="lazy" decoding="async" src="/dss-logo-512.jpg" alt="DSS Dubai Sundar emblem" />
           </div>
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)', justifyContent: 'center' }}>
-            <span>Our emblem</span>
+            <span>{cfg.kicker}</span>
           </p>
           <h2 className="ds-h2">
-            A name you can <span className="ds-script">trust</span>
+            {cfg.title} <span className="ds-script">{cfg.script}</span>
           </h2>
-          <p>
-            Our seal carries the store's full name, Dubai Sundar Rasipuram, inside a ring like the border of a
-            temple saree. It is the same promise on every bag that leaves our counter.
-          </p>
+          <p>{cfg.text}</p>
           <button type="button" className="ds-btn ds-btn--light" onClick={() => navigate('about-us')}>
             Read our story <ArrowRight />
           </button>
@@ -643,15 +679,15 @@ function Heritage({ navigate }) {
             <span>Pattu care</span>
           </p>
           <h3 className="ds-h2" style={{ fontSize: 'clamp(30px, 3.4vw, 46px)' }}>
-            Keep your silk for <span className="ds-script">generations</span>
+            {cfg.careTitle} <span className="ds-script">{cfg.careScript}</span>
           </h3>
           <ol>
-            {SILK_CARE.map(([t, d], i) => (
-              <li key={t} className="ds-reveal">
+            {(cfg.care || []).map((c, i) => (
+              <li key={c.id || i} className="ds-reveal">
                 <span>{String(i + 1).padStart(2, '0')}</span>
                 <div>
-                  <b>{t}</b>
-                  <small>{d}</small>
+                  <b>{c.title}</b>
+                  <small>{c.text}</small>
                 </div>
               </li>
             ))}
@@ -664,21 +700,35 @@ function Heritage({ navigate }) {
 }
 
 /* ---------- page ---------- */
+const STUDIO_MSG = 'dss-home-studio';
+const inStudioPreview = () => {
+  try {
+    return typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(window.location.search).has('studio');
+  } catch {
+    return false;
+  }
+};
+
 export default function HomePage() {
   const { products, collections, navigate } = useShop();
+  const catalogFailed = useCatalogFailed();
+  useSeo({ path: '/', jsonLd: storeJsonLd() });
   const { theme } = useTheme();
   const [tab, setTab] = useState('all');
   const [reviews, setReviews] = useState([]);
   const [cmsBanners, setCmsBanners] = useState([]);
   const [joined, setJoined] = useState(false);
+  const [saved, setSaved] = useState(null);
+  const [draft, setDraft] = useState(null);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [cms, rev] = await Promise.all([
+        const [cms, rev, studio] = await Promise.all([
           fetch(`${API_BASE}/cms/homepage`).catch(() => null),
           fetch(`${API_BASE}/customer/reviews/featured`).catch(() => null),
+          fetch(`${API_BASE}/cms/home-studio`).catch(() => null),
         ]);
         if (alive && cms?.ok) {
           const data = await cms.json();
@@ -690,8 +740,12 @@ export default function HomePage() {
           const r = await rev.json();
           if (Array.isArray(r)) setReviews(r.slice(0, 3));
         }
+        if (alive && studio?.ok) {
+          const st = await studio.json();
+          if (st && typeof st === 'object') setSaved(st.config || null);
+        }
       } catch {
-        // backend offline: the page works from the seeded catalog
+        // backend offline: the page works from the built-in content and seeded catalog
       }
     })();
     return () => {
@@ -699,55 +753,61 @@ export default function HomePage() {
     };
   }, []);
 
-  // ScrollTrigger positions depend on fonts and theme spacing
+  // Live preview inside the admin's Home Studio: the editor posts its draft here.
+  useEffect(() => {
+    if (!inStudioPreview()) return undefined;
+    const onMsg = (e) => {
+      if (e.origin !== window.location.origin || !e.data || e.data.source !== STUDIO_MSG) return;
+      if (e.data.type === 'draft') setDraft(e.data.config || null);
+      if (e.data.type === 'focus') {
+        const el = document.querySelector(`[data-home-section="${CSS.escape(String(e.data.id || ''))}"]`);
+        const target = el?.firstElementChild || el;
+        // scrollIntoView would also scroll the admin page around the preview frame
+        if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('message', onMsg);
+    window.parent.postMessage({ source: STUDIO_MSG, type: 'ready' }, window.location.origin);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const home = useMemo(() => resolveHome(draft || saved), [draft, saved]);
+  const S = home.sections;
+
+  // ScrollTrigger positions depend on fonts, theme spacing and section order
   useEffect(() => {
     const t = setTimeout(() => ScrollTrigger.refresh(), 400);
     return () => clearTimeout(t);
-  }, [theme, products.length]);
+  }, [theme, products.length, home]);
 
-  const withDept = useMemo(() => products.map((p) => ({ p, d: productDepartment(p, collections) })), [products, collections]);
-  const signatures = useMemo(() => {
-    const f = products.filter((p) => (p.tags || []).includes('featured'));
-    return (f.length >= 6 ? f : products).slice(0, 10);
-  }, [products]);
-  const festive = useMemo(() => {
-    const festSlugs = collections.filter((c) => (c.parentCategories || []).includes('festive')).map((c) => c.slug);
-    return products.filter((p) => (p.tags || []).includes('festive') || festSlugs.includes(p.category)).slice(0, 10);
-  }, [products, collections]);
+  const signatures = useMemo(() => pickProducts(S.signatures.source, products, collections), [S.signatures.source, products, collections]);
+  const festive = useMemo(() => pickProducts(S.festive.source, products, collections), [S.festive.source, products, collections]);
+  const trendingPool = useMemo(
+    () => pickProducts({ ...S.trending.source, limit: 24 }, products, collections).map((p) => ({ p, d: productDepartment(p, collections) })),
+    [S.trending.source, products, collections]
+  );
+  const trendLimit = Math.max(1, Math.min(24, Number(S.trending.source?.limit) || 8));
   const trending = useMemo(
-    () => withDept.filter(({ d }) => tab === 'all' || d === tab).map(({ p }) => p).slice(0, 8),
-    [withDept, tab]
+    () => trendingPool.filter(({ d }) => tab === 'all' || d === tab).map(({ p }) => p).slice(0, trendLimit),
+    [trendingPool, tab, trendLimit]
   );
 
-  return (
-    <div>
-      <Hero productCount={products.length} navigate={navigate} />
-
-      <div className="ds-fabrics" aria-hidden="true">
-        <div className="ds-fabrics__track">
-          {[...FABRICS, ...FABRICS].map((f, i) => (
-            <span key={i}>{f}</span>
-          ))}
-        </div>
-      </div>
-
-      <Walkthrough navigate={navigate} />
-
-      <Occasions navigate={navigate} />
-
-      <TempleBorder tone="accent" className="ds-divider" />
-
-      <CurvyCategories collections={collections} navigate={navigate} />
-
-      <WeaveGuide navigate={navigate} />
-
-      <ArcCarousel items={signatures} navigate={navigate} />
-
-      <FestiveBand items={festive} navigate={navigate} />
-
+  const render = {
+    walkthrough: () => <Walkthrough cfg={S.walkthrough} navigate={navigate} />,
+    occasions: () => <Occasions cfg={S.occasions} navigate={navigate} />,
+    categories: () => (
+      <>
+        <TempleBorder tone="accent" className="ds-divider" />
+        <CurvyCategories cfg={S.categories} collections={collections} navigate={navigate} />
+      </>
+    ),
+    weaves: () => <WeaveGuide cfg={S.weaves} navigate={navigate} />,
+    signatures: () => (signatures.length ? <ArcCarousel cfg={S.signatures} items={signatures} navigate={navigate} /> : null),
+    festive: () => <FestiveBand cfg={S.festive} items={festive} navigate={navigate} />,
+    trending: () => (
       <section className="ds-band">
         <div className="ds-wrap">
-          <SectionHead kicker="Fresh on the shelves" title="Trending" script="this week">
+          <SectionHead kicker={S.trending.kicker} title={S.trending.title} script={S.trending.script}>
             <div className="ds-tabs" role="tablist">
               {[{ id: 'all', name: 'All' }, ...DEPARTMENTS].map((d) => (
                 <button type="button" role="tab" aria-selected={tab === d.id} key={d.id} className={`ds-chip ${tab === d.id ? 'is-on' : ''}`} onClick={() => setTab(d.id)}>
@@ -756,29 +816,28 @@ export default function HomePage() {
               ))}
             </div>
           </SectionHead>
+          <CatalogError />
           <div className="ds-grid">
             {trending.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
-          <div style={{ textAlign: 'center', marginTop: 36 }}>
+          <div style={{ textAlign: 'center', marginTop: 36, display: catalogFailed ? 'none' : undefined }}>
             <button type="button" className="ds-btn" onClick={() => navigate(tab === 'all' ? 'collection' : 'department', tab === 'all' ? 'all' : tab)}>
               View all <ArrowRight />
             </button>
           </div>
         </div>
       </section>
-
-      <CmsBanners banners={cmsBanners} navigate={navigate} />
-
-      <PromiseRow />
-
-      <Heritage navigate={navigate} />
-
+    ),
+    banners: () => <CmsBanners banners={cmsBanners} navigate={navigate} />,
+    promises: () => <PromiseRow cfg={S.promises} />,
+    heritage: () => <Heritage cfg={S.heritage} navigate={navigate} />,
+    stories: () => (
       <section className="ds-band" style={{ paddingTop: 0 }}>
         <div className="ds-wrap ds-two">
           <div>
-            <SectionHead kicker="Kind words" title="From our" script="families" />
+            <SectionHead kicker="Kind words" title={S.stories.reviewsTitle} script={S.stories.reviewsScript} />
             {reviews.length > 0 ? (
               <div style={{ display: 'grid', gap: 14 }}>
                 {reviews.map((r, i) => (
@@ -798,35 +857,35 @@ export default function HomePage() {
               </div>
             )}
           </div>
-          <div className="ds-faq">
-            <SectionHead kicker="Good to know" title="Questions" />
-            {FAQS.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-          </div>
+          {(S.stories.faqs || []).length > 0 && (
+            <div className="ds-faq">
+              <SectionHead kicker="Good to know" title={S.stories.faqTitle} />
+              {S.stories.faqs.map((f, i) => (
+                <details key={f.id || i}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          )}
         </div>
       </section>
-
+    ),
+    visit: () => (
       <section className="ds-band" style={{ paddingTop: 0 }}>
         <div className="ds-wrap">
           <div className="ds-visit ds-reveal">
             <div className="ds-visit__art ds-visit__art--photo">
-              <img src="/assets/banners/dss/banner-family-4x5.webp" alt="Garments hanging in the DSS store" />
+              {S.visit.image && <img loading="lazy" decoding="async" src={S.visit.image} alt="Inside the DSS store" />}
             </div>
             <div className="ds-visit__tx">
               <p className="ds-eyebrow" style={{ margin: 0 }}>
-                <span>Visit the store</span>
+                <span>{S.visit.kicker}</span>
               </p>
               <h2 className="ds-h2">
-                Come see us in <span className="ds-script">Rasipuram</span>
+                {S.visit.title} <span className="ds-script">{S.visit.script}</span>
               </h2>
-              <p className="ds-lead">
-                Touch the silk, try the fit and pick the colour in person. Our team will help the whole family shop
-                together.
-              </p>
+              <p className="ds-lead">{S.visit.text}</p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="ds-btn ds-btn--accent" onClick={() => navigate('contact-us')}>
                   Store details <ArrowRight />
@@ -839,17 +898,18 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
+    ),
+    newsletter: () => (
       <section className="ds-band ds-kolam-bg" style={{ background: 'var(--ds-surface)', paddingBottom: 'clamp(80px, 9vw, 130px)' }}>
         <div className="ds-wrap ds-two" style={{ alignItems: 'center' }}>
           <div>
             <p className="ds-eyebrow">
-              <span>Letters from the store</span>
+              <span>{S.newsletter.kicker}</span>
             </p>
             <h2 className="ds-h2">
-              New arrivals, <span className="ds-script">first</span>
+              {S.newsletter.title} <span className="ds-script">{S.newsletter.script}</span>
             </h2>
-            <p className="ds-lead" style={{ marginTop: 12 }}>One message a week. Aadi offers and festive silks before anyone else.</p>
+            <p className="ds-lead" style={{ marginTop: 12 }}>{S.newsletter.text}</p>
           </div>
           {joined ? (
             <p style={{ fontWeight: 700, fontSize: 18 }}>Thank you. You are on the list.</p>
@@ -869,6 +929,32 @@ export default function HomePage() {
           )}
         </div>
       </section>
+    ),
+  };
+
+  const hidden = new Set(home.hidden);
+
+  return (
+    <div>
+      <div data-home-section="hero" className="ds-home-slot">
+        <Hero cfg={S.hero} productCount={products.length} navigate={navigate} />
+      </div>
+
+      <div className="ds-fabrics" aria-hidden="true">
+        <div className="ds-fabrics__track">
+          {[...FABRICS, ...FABRICS].map((f, i) => (
+            <span key={i}>{f}</span>
+          ))}
+        </div>
+      </div>
+
+      {home.order.map((id) =>
+        hidden.has(id) || !render[id] ? null : (
+          <div key={id} data-home-section={id} className="ds-home-slot">
+            {render[id]()}
+          </div>
+        )
+      )}
     </div>
   );
 }

@@ -15,11 +15,14 @@ import {
   Filter
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo, breadcrumbJsonLd } from '../lib/seo';
 import ProductCard from '../components/ProductCard';
+import CatalogError, { useCatalogFailed } from '../components/CatalogError';
 import { PREDEFINED_PARENT_CATEGORIES } from '../constants/categories';
 
 export default function CollectionPage({ collectionSlug = 'all' }) {
   const { products, collections, navigate } = useShop();
+  const catalogFailed = useCatalogFailed();
 
   const [desktopFilterOpen, setDesktopFilterOpen] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
@@ -83,6 +86,17 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
       };
 
   const normalize = (t) => (t || '').toLowerCase().replace(/[-_\s]+/g, '');
+
+  useSeo({
+    title: currentCollection.title,
+    description: currentCollection.description,
+    path: collectionSlug && collectionSlug !== 'all' ? `/collection/${encodeURIComponent(collectionSlug)}` : '/collection/all',
+    image: matched?.imageUrl,
+    jsonLd: breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: currentCollection.name, path: collectionSlug && collectionSlug !== 'all' ? `/collection/${encodeURIComponent(collectionSlug)}` : '/collection/all' },
+    ]),
+  });
 
   const baseProducts = useMemo(() => {
     if (!collectionSlug || collectionSlug === 'all') return products;
@@ -294,7 +308,9 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
 
       {/* Main Layout: Full Width Product Grid (Spacious, elegant 4-column layout) */}
       <div className="w-full">
-        {filteredProducts.length === 0 ? (
+        {catalogFailed ? (
+          <CatalogError />
+        ) : filteredProducts.length === 0 ? (
           <div className="text-center py-20 bg-neutral-50 rounded-3xl border border-dashed border-neutral-300">
             <p className="text-base font-black text-neutral-800">No products match your filters</p>
             <p className="text-xs text-neutral-500 mt-1">Try loosening your size or price constraints.</p>

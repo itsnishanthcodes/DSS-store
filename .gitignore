@@ -12,6 +12,8 @@ frontend/dist/
 .env
 .env.*
 !.env.example
+# Public build settings for Cloudflare Pages (no secrets in here)
+!frontend/.env.production
 backend/.env
 frontend/.env
 *.local
@@ -47,3 +49,5 @@ data/
 # Local backups and transfer bundles (not part of the app)
 _backup_before_dss_redesign/
 _claude_transfer/
+backend/uploads/
+backend/storage/

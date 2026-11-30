@@ -90,9 +90,14 @@ export default {
     const width = url.searchParams.get('width');
     const height = url.searchParams.get('height');
     const quality = url.searchParams.get('quality');
-    const format = url.searchParams.get('format') || 'auto';
+    // Workers' cf.image does not accept 'auto'; webp works in every current browser and keeps
+    // one cached copy per URL (the cache key does not vary on the Accept header).
+    const requestedFormat = url.searchParams.get('format');
+    const format = requestedFormat === 'avif' || requestedFormat === 'webp' ? requestedFormat : 'webp';
 
-    if (width || height || quality) {
+    // Resizing needs Image Transformations on a Cloudflare zone (your own domain); it is not
+    // available on workers.dev, so it stays off until IMAGE_RESIZING = "true" in wrangler.toml.
+    if (env.IMAGE_RESIZING === 'true' && (width || height || quality)) {
       fetchOptions.cf = {
         image: {
           width: width ? parseInt(width, 10) : undefined,
@@ -133,7 +138,10 @@ export default {
       });
 
       // Store in Cloudflare Edge Cache asynchronously
-      ctx.waitUntil(cache.put(cacheKey, responseToCache.clone()));
+      // The Cache API only stores GET responses.
+      if (request.method === 'GET') {
+        ctx.waitUntil(cache.put(cacheKey, responseToCache.clone()));
+      }
 
       return responseToCache;
     } catch (err) {

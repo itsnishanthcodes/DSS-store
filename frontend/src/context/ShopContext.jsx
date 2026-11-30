@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
-import { SEED_CATEGORIES, SEED_PRODUCTS } from '../data/seedCatalog';
+// The demo catalogue (../data/seedCatalog) is imported dynamically, and only in development
+// or with VITE_DEMO_CATALOG=true, so it never ships in the production bundle.
+const DEMO_CATALOG_ALLOWED = import.meta.env.DEV || import.meta.env.VITE_DEMO_CATALOG === 'true';
+const CATALOG_PAGE_SIZE = 100; // matches the API's maximum page size
+const CATALOG_MAX_PAGES = 50; // safety stop: 5,000 products
 
 const ShopContext = createContext();
 
@@ -130,12 +134,14 @@ export function ShopProvider({ children }) {
   // Dynamic Catalog data synchronized with Backend API
   // Stale-while-revalidate: hydrate instantly from the last catalog snapshot,
   // then refresh from the API in the background.
-  // Until the database is connected the store runs on a seeded demo catalog
-  // (src/data/seedCatalog.js), used whenever the API is unreachable or empty.
-  const [products, setProducts] = useState(() => readCatalogSnapshot()?.products || SEED_PRODUCTS);
-  const [collections, setCollections] = useState(() => readCatalogSnapshot()?.collections || SEED_CATEGORIES);
-  const [usingSeedCatalog, setUsingSeedCatalog] = useState(() => !readCatalogSnapshot());
+  // The demo catalog (src/data/seedCatalog.js) is only used in development or when
+  // VITE_DEMO_CATALOG=true. In production a failed load shows an error with a retry,
+  // never demo products.
+  const [products, setProducts] = useState(() => readCatalogSnapshot()?.products || []);
+  const [collections, setCollections] = useState(() => readCatalogSnapshot()?.collections || []);
+  const [usingSeedCatalog, setUsingSeedCatalog] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(() => !readCatalogSnapshot());
+  const [catalogError, setCatalogError] = useState(null);
 
   const [storeInfo] = useState({
     name: 'DSS Dubai Sundar',
@@ -178,39 +184,61 @@ export function ShopProvider({ children }) {
   // server instead of reusing the browser's short-lived HTTP cache entry.
   const refreshCatalog = async ({ allowHttpCache = false } = {}) => {
     const fetchOpts = allowHttpCache ? undefined : { cache: 'no-cache' };
+    const getJson = async (url) => {
+      const res = await fetch(url, fetchOpts);
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url.replace(API_BASE, '')}`);
+      return res.json();
+    };
     try {
-      const [prodsRes, catsRes] = await Promise.all([
-        fetch(`${API_BASE}/catalog/products?limit=100`, fetchOpts),
-        fetch(`${API_BASE}/catalog/categories`, fetchOpts),
+      // Page through the whole catalogue (the API caps a page at CATALOG_PAGE_SIZE).
+      const [firstPage, catData] = await Promise.all([
+        getJson(`${API_BASE}/catalog/products?limit=${CATALOG_PAGE_SIZE}&page=1`),
+        getJson(`${API_BASE}/catalog/categories`),
       ]);
-      let nextProducts = null;
-      let nextCollections = null;
-      if (prodsRes.ok) {
-        const prodData = await prodsRes.json();
-        nextProducts = prodData.data || [];
-      }
-      if (catsRes.ok) {
-        const catData = await catsRes.json();
-        nextCollections = Array.isArray(catData) ? catData : [];
-      }
-      if (nextProducts && nextProducts.length > 0) {
-        setProducts(nextProducts);
-        setCollections(nextCollections && nextCollections.length > 0 ? nextCollections : SEED_CATEGORIES);
-        setUsingSeedCatalog(false);
-        if (nextCollections) writeCatalogSnapshot(nextProducts, nextCollections);
+      const totalPages = Math.min(Number(firstPage.pagination?.totalPages) || 1, CATALOG_MAX_PAGES);
+      const rest = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, i) =>
+          getJson(`${API_BASE}/catalog/products?limit=${CATALOG_PAGE_SIZE}&page=${i + 2}`)
+        )
+      );
+      const nextProducts = [firstPage, ...rest].flatMap((pg) => (Array.isArray(pg.data) ? pg.data : []));
+      const nextCollections = Array.isArray(catData) ? catData : [];
+
+      if (nextProducts.length === 0 && DEMO_CATALOG_ALLOWED) {
+        await loadDemoCatalog('the API returned an empty catalogue');
       } else {
-        setProducts(SEED_PRODUCTS);
-        setCollections(SEED_CATEGORIES);
-        setUsingSeedCatalog(true);
+        setProducts(nextProducts);
+        setCollections(nextCollections);
+        setUsingSeedCatalog(false);
+        writeCatalogSnapshot(nextProducts, nextCollections);
       }
+      setCatalogError(null);
     } catch (e) {
-      console.warn('Backend catalog unavailable, showing the seeded demo catalog:', e.message);
-      setProducts(SEED_PRODUCTS);
-      setCollections(SEED_CATEGORIES);
-      setUsingSeedCatalog(true);
+      if (DEMO_CATALOG_ALLOWED) {
+        await loadDemoCatalog(e.message);
+      } else {
+        // Production: keep whatever is already on screen (a recent snapshot) and report the error.
+        console.warn('Catalogue could not be loaded:', e.message);
+        setCatalogError(e.message || 'Could not load the catalogue');
+      }
     } finally {
       setCatalogLoading(false);
     }
+  };
+
+  // Development only: the demo catalogue is loaded on demand so it is never part of the production bundle.
+  const loadDemoCatalog = async (reason) => {
+    console.warn(`Showing the demo catalogue (${reason}).`);
+    const { SEED_CATEGORIES, SEED_PRODUCTS } = await import('../data/seedCatalog');
+    setProducts(SEED_PRODUCTS);
+    setCollections(SEED_CATEGORIES);
+    setUsingSeedCatalog(true);
+    setCatalogError(null);
+  };
+
+  const retryCatalog = () => {
+    setCatalogLoading(true);
+    return refreshCatalog();
   };
 
   useEffect(() => {
@@ -405,10 +433,10 @@ export function ShopProvider({ children }) {
     const currentSubtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * item.quantity, 0);
     const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-    if (clean === 'DB10' || clean === 'TRIPR10') {
+    if (clean === 'DSS10') {
       const disc = Math.round((currentSubtotal * 10) / 100);
       setActiveCoupon({
-        code: 'DB10',
+        code: 'DSS10',
         type: 'percent',
         value: 10,
         discountAmount: disc,
@@ -486,7 +514,7 @@ export function ShopProvider({ children }) {
     }
 
     setActiveCoupon(null);
-    setCouponError('Invalid coupon code. Try DB10, COMBO100, or BUY3GET1');
+    setCouponError('Invalid coupon code. Try DSS10, COMBO100, or BUY3GET1');
     return false;
   };
 
@@ -557,7 +585,7 @@ export function ShopProvider({ children }) {
         // Fallback local re-evaluation
         const sub = cart.reduce((sum, item) => sum + Number(item.price || 0) * item.quantity, 0);
         const qty = cart.reduce((sum, item) => sum + item.quantity, 0);
-        if (activeCoupon.code === 'DB10') {
+        if (activeCoupon.code === 'DSS10') {
           setActiveCoupon((prev) => (prev ? { ...prev, discountAmount: Math.round((sub * 10) / 100) } : null));
         } else if (activeCoupon.code === 'COMBO100') {
           if (sub < 999) {
@@ -652,7 +680,7 @@ export function ShopProvider({ children }) {
   // Place order helper
   const placeOrder = (orderData) => {
     const newOrder = {
-      orderNumber: `DB-${Math.floor(10000 + Math.random() * 90000)}`,
+      orderNumber: `DSS-${Math.floor(10000 + Math.random() * 90000)}`,
       items: [...cart],
       subtotal: cartSubtotal,
       discount: discountAmount,
@@ -754,7 +782,9 @@ export function ShopProvider({ children }) {
         orders,
         placeOrder,
         refreshCatalog,
-        catalogLoading
+        catalogLoading,
+        catalogError,
+        retryCatalog
       }}
     >
       {children}

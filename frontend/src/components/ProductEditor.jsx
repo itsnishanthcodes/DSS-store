@@ -24,7 +24,8 @@ import {
   Sliders,
   ExternalLink,
 } from 'lucide-react';
-import { API_BASE } from '../config/api';
+import { API_BASE } from '../config/api';
+import { buildMultiUploadForm } from '../lib/imageUpload';
 
 // Curated palette of modern fashion garment colors
 const POPULAR_COLORS = [
@@ -391,11 +392,7 @@ export default function ProductEditor({
     if (!files || files.length === 0) return;
     setUploadingImage(true);
     try {
-      const formData = new FormData();
-      for (let i = 0; i < files.length; i++) {
-        formData.append('files', files[i]);
-      }
-      formData.append('bucket', 'products');
+      const formData = await buildMultiUploadForm(files, 'products');
 
       const res = await fetch(`${API_BASE}/admin/upload-multiple`, {
         method: 'POST',
@@ -403,7 +400,7 @@ export default function ProductEditor({
         body: formData,
       });
 
-      if (!res.ok) throw new Error('Multi-upload failed');
+      if (!res.ok) throw new Error((await res.json().catch(() => ({})))?.message || 'Multi-upload failed');
       const data = await res.json();
       if (data.urls && data.urls.length > 0) {
         setImages((prev) => {
@@ -1180,7 +1177,7 @@ export default function ProductEditor({
                 type="text"
                 value={sku}
                 onChange={(e) => setSku(e.target.value.toUpperCase())}
-                placeholder="e.g. DB-HOODIE-24"
+                placeholder="e.g. DSS-SAREE-24"
                 className="mt-1.5 w-full px-4 py-2.5 text-xs bg-neutral-50 border border-neutral-300 rounded-2xl font-mono font-bold text-neutral-900 placeholder-neutral-400 focus:outline-hidden focus:border-black focus:bg-white"
               />
               <span className="text-[10px] text-neutral-400 mt-1 block">
@@ -1339,7 +1336,7 @@ export default function ProductEditor({
                         isCover ? 'border-black ring-2 ring-black/20' : 'border-neutral-200'
                       }`}
                     >
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={img}
                         alt=""
                         className="w-full h-full object-cover object-top"
@@ -1391,15 +1388,15 @@ export default function ProductEditor({
               </h3>
             </div>
             <p className="text-xs text-neutral-500">
-              Select where this garment will be featured across homepage merchandising blocks.
+              Choose where this garment appears on the home page. Home Studio decides which tag each section uses.
             </p>
 
             <div className="space-y-2.5 pt-1">
               {[
-                { id: 'featured', label: '🔥 Featured Collection', desc: 'Display in main Featured Showcase' },
-                { id: 'bestseller', label: '⭐ Best Seller', desc: 'Display in Top Best Sellers section' },
-                { id: 'new-arrival', label: '✨ New Drop / Arrival', desc: 'Display in Fresh Drops banner & carousel' },
-                { id: 'festive', label: '🪔 Festive & Wedding', desc: 'Display in the Festive edit on the homepage' },
+                { id: 'featured', label: '🔥 Featured', desc: 'Shown in "Woven to be remembered" on the home page' },
+                { id: 'festive', label: '🪔 Festive & Wedding', desc: 'Shown in the festive season band' },
+                { id: 'new-arrival', label: '✨ New Arrival', desc: 'Pick this tag for "Trending this week" in Home Studio' },
+                { id: 'bestseller', label: '⭐ Best Seller', desc: 'Available to any home section in Home Studio' },
               ].map((tagItem) => {
                 const isChecked = tags.includes(tagItem.id);
                 return (
@@ -1433,6 +1430,8 @@ export default function ProductEditor({
                 );
               })}
             </div>
+
+            <CustomTags tags={tags} setTags={setTags} />
           </div>
 
           {/* 3. PUBLICATION STATUS & SEO */}
@@ -1488,6 +1487,55 @@ export default function ProductEditor({
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* Free-form tags (for example "wedding" or "aadi-offer") that Home Studio
+   sections can be set to show. Built-in tags and department tags are handled above. */
+const BUILT_IN_TAGS = ['featured', 'festive', 'new-arrival', 'bestseller'];
+
+function CustomTags({ tags, setTags }) {
+  const [text, setText] = useState('');
+  const custom = tags.filter((t) => typeof t === 'string' && !BUILT_IN_TAGS.includes(t) && !t.startsWith('dept:'));
+  const add = () => {
+    const t = text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    if (t && !tags.includes(t)) setTags((prev) => [...prev, t]);
+    setText('');
+  };
+  return (
+    <div className="pt-3 mt-1 border-t border-neutral-100 space-y-2">
+      <span className="text-xs font-black text-neutral-900 block">Your own tags</span>
+      <div className="flex gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder="e.g. wedding, aadi-offer"
+          className="flex-1 min-w-0 px-4 py-2.5 text-xs border border-neutral-300 rounded-2xl outline-hidden focus:border-black"
+        />
+        <button type="button" onClick={add} className="px-4 py-2.5 rounded-2xl bg-black text-white text-xs font-black hover:bg-neutral-800">
+          Add
+        </button>
+      </div>
+      {custom.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {custom.map((t) => (
+            <span key={t} className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-neutral-100 text-[11px] font-black text-neutral-700">
+              {t}
+              <button type="button" aria-label={`Remove ${t}`} onClick={() => setTags((prev) => prev.filter((x) => x !== t))} className="w-4 h-4 grid place-items-center rounded-full hover:bg-neutral-300">
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-[10px] text-neutral-400">Any home section can be set to show a tag, in Home Studio.</p>
     </div>
   );
 }

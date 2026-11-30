@@ -574,38 +574,57 @@ export class AdminService implements OnModuleInit {
     return null;
   }
 
-  private async storeImage(file: Express.Multer.File, bucket: string) {
+  /**
+   * Stores one image, plus its optional thumbnail next to it as `<name>-thumb.webp`.
+   * The admin resizes photos in the browser (max 1600px WebP + 600px thumbnail) before upload;
+   * the storefront requests the -thumb sibling for cards and falls back to the full image.
+   */
+  private async storeImage(file: Express.Multer.File, bucket: string, thumb?: Express.Multer.File) {
     const mime = this.detectImageType(file?.buffer);
     if (!mime) {
       throw new BadRequestException('Only JPEG, PNG, WebP, AVIF or GIF images can be uploaded.');
     }
     const extension = AdminService.IMAGE_TYPES[mime];
-    const filename = `db_${Date.now()}_${randomBytes(6).toString('hex')}.${extension}`;
-    return this.supabaseService.uploadImage(bucket, filename, file.buffer, mime);
+    const base = `dss_${Date.now()}_${randomBytes(6).toString('hex')}`;
+    const result = await this.supabaseService.uploadImage(bucket, `${base}.${extension}`, file.buffer, mime);
+
+    let thumbUrl: string | null = null;
+    // Thumbnails are only kept for WebP mains, matching the storefront's thumbUrl() convention.
+    if (thumb && extension === 'webp' && this.detectImageType(thumb.buffer) === 'image/webp') {
+      try {
+        const t = await this.supabaseService.uploadImage(bucket, `${base}-thumb.webp`, thumb.buffer, 'image/webp');
+        thumbUrl = t.publicUrl;
+      } catch (err) {
+        this.logger.warn(`Thumbnail upload failed for ${base}: ${err.message}`);
+      }
+    }
+    return { ...result, thumbUrl };
   }
 
-  async uploadImage(file: Express.Multer.File, bucket?: string) {
+  async uploadImage(file: Express.Multer.File, bucket?: string, thumb?: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('No image file uploaded.');
     }
     const targetBucket = this.resolveBucket(bucket);
-    const result = await this.storeImage(file, targetBucket);
+    const result = await this.storeImage(file, targetBucket, thumb);
     return {
       success: true,
       url: result.publicUrl,
+      thumbUrl: result.thumbUrl,
       path: result.path,
       bucket: targetBucket,
     };
   }
 
-  async uploadMultipleImages(files: Express.Multer.File[], bucket?: string) {
+  /** `thumbs[i]` (optional) is the thumbnail for `files[i]`. */
+  async uploadMultipleImages(files: Express.Multer.File[], bucket?: string, thumbs: Express.Multer.File[] = []) {
     if (!files || files.length === 0) {
       throw new BadRequestException('No image files uploaded.');
     }
     const targetBucket = this.resolveBucket(bucket);
     const urls: string[] = [];
-    for (const file of files) {
-      const result = await this.storeImage(file, targetBucket);
+    for (let i = 0; i < files.length; i++) {
+      const result = await this.storeImage(files[i], targetBucket, thumbs[i]);
       if (result?.publicUrl) {
         urls.push(result.publicUrl);
       }

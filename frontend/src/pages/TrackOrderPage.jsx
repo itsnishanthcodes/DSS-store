@@ -14,10 +14,12 @@ import {
   FileText
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
+import { useSeo } from '../lib/seo';
 import { API_BASE } from '../config/api';
 
 export default function TrackOrderPage() {
   const { currentView, navigate } = useShop();
+  useSeo({ title: 'Track your order', path: '/track-order', noindex: true });
 
   const [orderNumber, setOrderNumber] = useState('');
   const [phone, setPhone] = useState('');
@@ -56,7 +58,7 @@ export default function TrackOrderPage() {
     const cleanPhone = String(lookupPhone || '').replace(/\D/g, '').slice(-10);
 
     if (!cleanOrder) {
-      setErrorMessage('Please enter your Order Number (e.g. DB-78241)');
+      setErrorMessage('Please enter your Order Number (e.g. DSS-7K2QX9MPLA)');
       return;
     }
     if (!cleanPhone || cleanPhone.length !== 10) {
@@ -123,7 +125,7 @@ export default function TrackOrderPage() {
                 required
                 value={orderNumber}
                 onChange={(e) => setOrderNumber(e.target.value)}
-                placeholder="e.g. DB-78241"
+                placeholder="e.g. DSS-7K2QX9MPLA"
                 className="w-full px-4 py-3 text-xs sm:text-sm border border-neutral-300 rounded-2xl outline-hidden focus:border-black font-black uppercase tracking-wider"
               />
             </div>
@@ -308,7 +310,7 @@ export default function TrackOrderPage() {
               {trackedOrder.items?.map((item, idx) => (
                 <div key={idx} className="py-3 flex items-center gap-4">
                   {item.image && (
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={item.image} 
                       alt={item.title} 
                       className="w-14 h-16 object-cover rounded-xl bg-neutral-100 shrink-0"
