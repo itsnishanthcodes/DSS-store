@@ -70,13 +70,7 @@ export default function Header() {
 
   return (
     <>
-      <div className="ds-announce" role="note">
-        <div className="ds-announce__track">
-          {[...announcements, ...announcements].map((a, i) => (
-            <span key={i}>{a}</span>
-          ))}
-        </div>
-      </div>
+      
 
       <header className={`ds-header ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="ds-wrap ds-header__row">

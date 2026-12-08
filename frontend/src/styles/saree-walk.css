@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Saree opening + shop walkthrough
+   ========================================================================== */
+
+@property --ds-peel {
+  syntax: '<length-percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+/* ---------- opening: silk drawn away ---------- */
+.ds-saree {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  --ds-peel: 0%;
+  /* soft shadow on the leading edge while it glides in (off screen once it has landed) */
+  box-shadow: -40px 0 80px rgba(40, 0, 0, 0.35);
+  /* glides in from the right over the page, fading up; transform and opacity
+     only, so it stays smooth while the page is still starting up */
+  animation: ds-saree-enter 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  will-change: transform, opacity;
+}
+@keyframes ds-saree-enter {
+  0% { transform: translate3d(100%, 0, 0); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+/* fallback when WebGL is missing: a curved reveal after the glide */
+.ds-saree--css { animation: ds-saree-enter 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) both, ds-saree-peel 1.6s cubic-bezier(0.45, 0, 0.25, 1) 1.15s forwards; }
+.ds-saree__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* once the WebGL sheet is drawing, the SVG silk underneath steps aside */
+.ds-saree--gl .ds-saree__silk { visibility: hidden; }
+.ds-saree--gl .ds-saree__fold, .ds-saree--wait .ds-saree__fold { display: none; }
+.ds-saree__silk {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle at 112% 112%, transparent var(--ds-peel), #000 calc(var(--ds-peel) + 1px));
+  mask-image: radial-gradient(circle at 112% 112%, transparent var(--ds-peel), #000 calc(var(--ds-peel) + 1px));
+}
+.ds-saree__weave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* zari border along the edge, like the saree's pallu */
+.ds-saree__border {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: clamp(26px, 4vw, 54px);
+  background:
+    repeating-linear-gradient(90deg, rgba(122, 15, 12, 0.85) 0 6px, transparent 6px 18px),
+    linear-gradient(180deg, #f3c768, #c98d22 55%, #8f5a0f);
+  box-shadow: 0 -6px 16px rgba(60, 0, 0, 0.35);
+}
+/* the curled edge: a shadow and a sheen riding just outside the peel line */
+.ds-saree__fold {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 112% 112%,
+      transparent calc(var(--ds-peel) - 70px),
+      rgba(255, 214, 140, 0.55) calc(var(--ds-peel) - 6px),
+      rgba(120, 10, 10, 0.95) var(--ds-peel),
+      rgba(0, 0, 0, 0.45) calc(var(--ds-peel) + 2px),
+      transparent calc(var(--ds-peel) + 70px));
+  opacity: 0;
+  animation: ds-saree-fold 1.6s linear 1.15s forwards;
+}
+.ds-saree__mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  color: #fff4dc;
+  background: radial-gradient(circle at 50% 50%, rgba(70, 0, 0, 0.6), transparent min(36vw, 340px));
+  animation: ds-saree-mark 1.1s var(--ds-ease) both;
+}
+.ds-saree__mark img {
+  width: min(150px, 34vw);
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #e7b552;
+  box-shadow: 0 30px 80px rgba(60, 0, 0, 0.55);
+}
+.ds-saree__mark span {
+  font-family: var(--ds-font-display);
+  font-size: clamp(18px, 2.4vw, 30px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 18px rgba(60, 0, 0, 0.6);
+}
+
+@keyframes ds-saree-peel { to { --ds-peel: 175%; } }
+@keyframes ds-saree-fold { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ds-saree-mark {
+  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
+  25%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-18px) scale(1.04); }
+}
+
+/* ---------- shop walkthrough ---------- */
+.ds-shopwalk { position: relative; background: var(--ds-bg); margin-top: -76px; }
+/* the walkthrough now starts under the top bar too (ShopWalk pulls it up), so keep the bar above it */
+.ds-announce { position: relative; z-index: 46; }
+
+/* while the walkthrough is on screen the header floats over the photo */
+.ds-over-walk .ds-header:not(.is-menu-open) { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: transparent; box-shadow: none; }
+.ds-over-walk .ds-header .ds-logo,
+.ds-over-walk .ds-header .ds-logo small,
+.ds-over-walk .ds-header .ds-nav__link,
+.ds-over-walk .ds-header .ds-header__row > .ds-icon-btn,
+.ds-over-walk .ds-header .ds-header__row > * > .ds-icon-btn { color: #fff8ef; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45); }
+.ds-over-walk .ds-header .ds-icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.ds-over-walk .ds-header .ds-swatches { border-left-color: rgba(255, 255, 255, 0.3); }
+.ds-header { transition: background 0.4s, border-color 0.3s, box-shadow 0.3s; }
+.ds-shopwalk__stage {
+  --exit: 0;
+  position: relative;
+  /* the largest viewport height, so a phone's address bar sliding away never
+     leaves a gap under the photo; --ui-lift keeps text and controls above
+     the bar while it is showing (0 on desktop) */
+  height: 100vh;
+  height: 100lvh;
+  --ui-lift: calc(100lvh - 100svh);
+  overflow: hidden;
+  color: #fff8ef;
+  background: var(--ds-bg);
+}
+/* the photo view; at the end of the scroll it eases into a rounded card on the
+   page colour, so the next section follows on without a hard edge */
+.ds-shopwalk__frame {
+  position: absolute;
+  /* bleeds 2px past the bottom: the pinned stage can land half a pixel short
+     of the viewport edge (the top bar is 38.5px tall), which showed as a thin
+     light line under the photo */
+  inset: 0 0 -2px;
+  overflow: hidden;
+  background: #1b1414;
+  transform: translateY(calc(var(--exit) * -3%)) scale(calc(1 - var(--exit) * 0.12));
+  border-radius: calc(var(--exit) * 34px);
+  box-shadow: 0 40px 90px -40px rgba(40, 10, 10, calc(var(--exit) * 0.55));
+  will-change: transform;
+}
+.ds-shopwalk__stage { --intro: 0; }
+/* the opening headline fades and lifts away as the first scroll begins */
+.ds-shopwalk__title.is-revealed {
+  opacity: calc(1 - var(--intro));
+  transform: translateY(calc(var(--intro) * -40px));
+  filter: blur(calc(var(--intro) * 4px));
+  transition: none;
+}
+.ds-shopwalk__title:not(.is-revealed) { opacity: 0; transform: translateY(26px); }
+.ds-shopwalk__title.is-revealed > * { animation: ds-shopwalk-in 1s var(--ds-ease) both; }
+.ds-shopwalk__title.is-revealed > :nth-child(2) { animation-delay: 0.1s; }
+.ds-shopwalk__title.is-revealed > :nth-child(3) { animation-delay: 0.2s; }
+.ds-shopwalk__title.is-revealed > :nth-child(4) { animation-delay: 0.3s; }
+@keyframes ds-shopwalk-in { from { opacity: 0; transform: translateY(30px); } }
+.ds-shopwalk__frame .ds-shopwalk__copy,
+.ds-shopwalk__frame .ds-shopwalk__meter { opacity: calc(1 - var(--exit) * 1.6); }
+.ds-shopwalk__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ds-shopwalk__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(20, 6, 6, 0.72) 0%, rgba(20, 6, 6, 0.25) 45%, transparent 70%),
+    linear-gradient(0deg, rgba(20, 6, 6, 0.55) 0%, transparent 35%),
+    linear-gradient(180deg, rgba(20, 6, 6, 0.55) 0%, transparent 22%);
+  pointer-events: none;
+}
+.ds-shopwalk__copy { position: absolute; inset: 0; display: grid; align-items: center; pointer-events: none; }
+.ds-shopwalk__copy > * { grid-area: 1 / 1; }
+.ds-shopwalk__copy .is-on { pointer-events: auto; }
+
+.ds-shopwalk__title,
+.ds-shopwalk__end,
+.ds-shopwalk__caption {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s var(--ds-ease), transform 0.9s var(--ds-ease);
+}
+.ds-shopwalk__end.is-on,
+.ds-shopwalk__caption.is-on { opacity: 1; transform: none; }
+
+.ds-shopwalk__kicker {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #f0c46a;
+}
+.ds-shopwalk h1,
+.ds-shopwalk h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', var(--ds-font-display), serif;
+  font-weight: 500;
+  line-height: 0.95;
+  font-size: clamp(52px, 8.4vw, 128px);
+  letter-spacing: -0.01em;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.45);
+}
+.ds-shopwalk h2 { font-size: clamp(44px, 6.6vw, 96px); }
+.ds-shopwalk .ds-script { color: #f0c46a; font-size: 1.05em; padding-left: 0.2em; }
+.ds-shopwalk__lead { margin: 22px 0 0; max-width: 34ch; font-size: clamp(15px, 1.3vw, 18px); color: rgba(255, 248, 239, 0.85); }
+.ds-shopwalk__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.ds-shopwalk__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  border: 1px solid #f0c46a;
+  background: linear-gradient(180deg, #f6d27f, #d9a640);
+  color: #2a0d0b;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.3s var(--ds-ease), box-shadow 0.3s;
+  box-shadow: 0 12px 30px -12px rgba(240, 196, 106, 0.8);
+}
+.ds-shopwalk__pill:hover { transform: translateY(-2px); }
+.ds-shopwalk__pill.is-ghost { background: rgba(20, 6, 6, 0.35); color: #fff8ef; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); min-width: 120px; justify-content: center; }
+.ds-shopwalk__pill.is-ghost:hover { background: #f0c46a; color: #2a0d0b; }
+
+.ds-shopwalk__caption {
+  align-self: end;
+  margin: 0 0 clamp(70px, 12vh, 130px);
+  max-width: 30ch;
+  font-family: 'Cormorant Garamond', var(--ds-font-display), serif;
+  font-style: italic;
+  font-size: clamp(24px, 2.8vw, 40px);
+  line-height: 1.2;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+
+.ds-shopwalk__cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(30px + var(--ui-lift, 0px));
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 248, 239, 0.8);
+  transition: opacity 0.4s;
+}
+.ds-shopwalk__cue svg { animation: ds-shopwalk-bob 1.6s ease-in-out infinite; }
+.ds-shopwalk__cue.is-gone { opacity: 0; }
+.ds-shopwalk__meter { position: absolute; left: 0; right: 0; bottom: var(--ui-lift, 0px); height: 3px; background: rgba(255, 255, 255, 0.12); }
+.ds-shopwalk__meter i { display: block; height: 100%; background: linear-gradient(90deg, #d9a640, #f6d27f); transform-origin: left; transform: scaleX(var(--walk, 0)); }
+@keyframes ds-shopwalk-bob { 50% { transform: translateY(5px); } }
+
+@media (max-width: 860px) {
+  .ds-shopwalk { margin-top: -66px; }
+}
+@media (max-width: 720px) {
+  .ds-shopwalk__shade { background: linear-gradient(0deg, rgba(20, 6, 6, 0.8) 0%, rgba(20, 6, 6, 0.2) 60%, rgba(20, 6, 6, 0.35) 100%); }
+  .ds-shopwalk__copy { align-items: end; padding-bottom: calc(90px + var(--ui-lift, 0px)); }
+  .ds-shopwalk__caption { margin-bottom: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-saree { display: none; }
+  .ds-shopwalk__title { opacity: 1; transform: none; }
+}

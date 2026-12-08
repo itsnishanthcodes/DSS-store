@@ -2,7 +2,8 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import { ArrowRight, ChevronLeft, ChevronRight, Truck, RefreshCw, Banknote, Ruler, Gift, ShieldCheck, Heart, Sparkles, Store, Scissors, Phone, Award } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useShop } from '../context/ShopContext';
+import { useShop } from '../context/ShopContext';
+
 import { useSeo, storeJsonLd } from '../lib/seo';
 import { useTheme } from '../context/ThemeContext';
 import { API_BASE } from '../config/api';
@@ -11,7 +12,9 @@ import CatalogError, { useCatalogFailed } from '../components/CatalogError';
 import { DEPARTMENTS, productDepartment, deptColor, getDepartment } from '../lib/departments';
 import { SectionTitle, TempleBorder, Toran, KolamMark } from '../components/Heritage';
 import { resolveHome, pickProducts, linkTarget } from '../lib/homeStudio';
+import ShopWalk from '../components/ShopWalk';
 import '../styles/home.css';
+import '../styles/saree-walk.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -136,7 +139,7 @@ function Walkthrough({ cfg, navigate }) {
   const steps = [
     ['Thread', 'Cotton and silk yarn, dyed in deep traditional colours.'],
     ['Weave', 'Warp and weft cross on the loom, line by line.'],
-    ['Tailoring', 'The cloth becomes a shirt, a saree and a frock.'],
+    ['Tailoring', 'The cloth becomes a shirt and a frock.'],
     ['Family', 'Every generation finds its piece at DSS.'],
   ];
 
@@ -156,7 +159,7 @@ function Walkthrough({ cfg, navigate }) {
     if (prefersReduced()) {
       gsap.set(thread, { strokeDashoffset: 0 });
       gsap.set(el.querySelectorAll('.wv,.wh'), { scale: 1 });
-      gsap.set(el.querySelectorAll('.gm'), { opacity: 1, x: (i) => [-330, 0, 330][i], scale: 1 });
+      gsap.set(el.querySelectorAll('.gm'), { opacity: 1, x: (i) => [-220, 220][i], scale: 1 });
       gsap.set(el.querySelector('.ds-walk__cta'), { opacity: 1 });
       setStep(3);
       return undefined;
@@ -185,7 +188,7 @@ function Walkthrough({ cfg, navigate }) {
         .to('.ds-weave__photo', { opacity: 1, duration: 1 }, 3.3)
         .to('.ds-weave', { opacity: 0, scale: 0.6, transformOrigin: '50% 50%', duration: 1 }, 4.4)
         .to(thread, { opacity: 0.25, duration: 1 }, 4.4)
-        .to('.gm', { opacity: 1, scale: 1, x: (i) => [-330, 0, 330][i], duration: 2, ease: 'power3.out', stagger: 0.12 }, 4.6)
+        .to('.gm', { opacity: 1, scale: 1, x: (i) => [-220, 220][i], duration: 2, ease: 'power3.out', stagger: 0.12 }, 4.6)
         .to('.ds-walk__cta', { opacity: 1, duration: 0.8 }, 6.6)
         .to('.ds-walk__meter i', { scaleX: 1, duration: 7.4 }, 0);
     }, el);
@@ -218,7 +221,7 @@ function Walkthrough({ cfg, navigate }) {
           </div>
         </div>
         <div className="ds-walk__scene">
-          <svg viewBox="0 0 1000 560" role="img" aria-label="A thread weaving into cloth and becoming a shirt, a saree and a frock">
+          <svg viewBox="0 0 1000 560" role="img" aria-label="A thread weaving into cloth and becoming a shirt and a frock">
             <path
               className="ds-thread"
               d="M-40 300 C120 140 220 460 360 300 S600 140 640 300 S880 460 1040 250"
@@ -236,11 +239,11 @@ function Walkthrough({ cfg, navigate }) {
               ))}
               <image className="ds-weave__photo" href="/assets/home/weave-kanchipuram.webp" x="330" y="140" width="330" height="272" preserveAspectRatio="xMidYMid slice" opacity="0" />
             </g>
-            {['shirt', 'saree', 'frock'].map((g, i) => (
+            {['shirt', 'frock'].map((g, i) => (
               <g key={g} className="gm">
                 <image href={`/assets/home/walk-${g}.webp`} x="400" y="120" width="200" height="250" />
                 <text x="500" y="410" textAnchor="middle" fill="var(--ds-ink)" style={{ font: '700 30px var(--ds-font-display)' }}>
-                  {['Men', 'Women', 'Kids'][i]}
+                  {['Men', 'Kids'][i]}
                 </text>
               </g>
             ))}
@@ -936,6 +939,8 @@ export default function HomePage() {
 
   return (
     <div>
+      <ShopWalk navigate={navigate} />
+
       <div data-home-section="hero" className="ds-home-slot">
         <Hero cfg={S.hero} productCount={products.length} navigate={navigate} />
       </div>

@@ -240,8 +240,6 @@ html[data-theme='mono'] .ds-btn { border-radius: 0; }
 
 /* ---------- announcement + header ---------- */
 .ds-announce { background: var(--ds-dark); color: var(--ds-on-dark); font-size: 13px; font-weight: 600; overflow: hidden; white-space: nowrap; }
-.ds-announce__track { display: inline-flex; gap: 56px; padding: 9px 0; animation: ds-marquee 38s linear infinite; }
-.ds-announce__track span::before { content: '✦'; color: var(--ds-gold); margin-right: 14px; }
 @keyframes ds-marquee { to { transform: translateX(-50%); } }
 
 .ds-header { position: sticky; top: 0; z-index: 45; background: color-mix(in srgb, var(--ds-bg) 86%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
@@ -361,5 +359,4 @@ html[data-theme='mono'] .ds-btn { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   .ds-reveal, .ds-split-line > span { opacity: 1 !important; transform: none !important; transition: none !important; }
   .ds-curtain, .ds-curtain__logo { display: none; }
-  .ds-announce__track { animation: none; }
 }

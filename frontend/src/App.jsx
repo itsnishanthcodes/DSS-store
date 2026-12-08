@@ -5,7 +5,7 @@ import Footer from './components/Footer';
 import MobileNav from './components/MobileNav';
 import SearchModal from './components/SearchModal';
 import CartDrawer from './components/CartDrawer';
-import CurtainIntro, { INTRO_SESSION_KEY } from './components/CurtainIntro';
+import SareeIntro, { INTRO_SESSION_KEY } from './components/SareeIntro';
 import { ThemeProvider } from './context/ThemeContext';
 import useRevealOnScroll from './lib/useRevealOnScroll';
 
@@ -48,7 +48,7 @@ function PageFallback() {
   );
 }
 
-// Fabric-curtain reveal: once per session on the homepage, or forced with ?intro=1
+// Silk-saree reveal: once per session on the homepage, or forced with ?intro=1
 function shouldShowIntro() {
   if (typeof window === 'undefined') return false;
   try {
@@ -64,6 +64,15 @@ function MainContent() {
   const { currentView, navigate } = useShop();
   const [showIntro, setShowIntro] = useState(shouldShowIntro);
   const handleIntroComplete = useCallback(() => setShowIntro(false), []);
+  // Lets the homepage hero hold its headline until the silk has been drawn away
+  const introOn = showIntro && currentView.page === 'home';
+  if (typeof window !== 'undefined') {
+    if (introOn) window.__dsIntro = window.__dsIntro === 'done' ? 'done' : 'pending';
+    else if (window.__dsIntro === 'pending') window.__dsIntro = 'done';
+  }
+  useEffect(() => {
+    if (!introOn) document.documentElement.classList.remove('ds-pre-intro');
+  }, [introOn]);
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
 
@@ -75,6 +84,7 @@ function MainContent() {
       } catch {
         // ignore
       }
+      window.__dsIntro = undefined;
       navigateRef.current('home');
       setShowIntro(true);
     };
@@ -125,7 +135,7 @@ function MainContent() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {showIntro && currentView.page === 'home' && <CurtainIntro onComplete={handleIntroComplete} />}
+      {introOn && <SareeIntro onComplete={handleIntroComplete} />}
       <Header />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>{renderView()}</Suspense>

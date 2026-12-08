@@ -281,8 +281,7 @@ html[data-theme='mono'] .ds-pdp-arch { border-radius: 0; }
 .ds-footer__thanks span { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.7; color: var(--ds-on-dark); }
 .ds-footer h4 .ds-ta { font-size: 12px; opacity: 0.7; margin-left: 4px; font-weight: 500; }
 .ds-footer__big { text-align: center; }
-.ds-announce__track span::before { content: '◆' !important; font-size: 0.7em; }
-@media (max-width: 560px) { .ds-eyebrow i { display: none; } .ds-eyebrow { gap: 6px 10px; } }
+
 
 @media (max-width: 860px) {
   .ds-occ6 { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 0; }

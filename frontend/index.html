@@ -29,6 +29,12 @@
     </style>
     <!-- Razorpay SDK is loaded on demand by CheckoutPage (loadRazorpayScript) so it no longer blocks first paint. -->
     <link rel="dns-prefetch" href="https://checkout.razorpay.com">
+    <!-- The scrollbar space is always reserved so the page never shifts sideways when the opening silk appears. -->
+    <style>html { scrollbar-gutter: stable; }</style>
+    <!-- Homepage walkthrough: fetch its frame list and opening frame early, so they are on screen before the silk leaves -->
+    <link rel="preload" href="/assets/shop-walk/walk.json" as="fetch" crossorigin="anonymous">
+    <link rel="preload" href="/assets/shop-walk/frames-d/f001.webp" as="fetch" crossorigin="anonymous" media="(min-aspect-ratio: 9/10)">
+    <link rel="preload" href="/assets/shop-walk/frames-m/f001.webp" as="fetch" crossorigin="anonymous" media="(max-aspect-ratio: 9/10)">
   </head>
   <body>
     <div id="root"></div>
