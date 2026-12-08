@@ -51,7 +51,7 @@ export function SignatureRing({ cfg, items, navigate }) {
     const st = m.current;
     const nodes = [...r.children];
     const still = reduced();
-    const SPEED = 5.5; // degrees per second when drifting
+    const SPEED = 8; // degrees per second when drifting
     let resumeT = 0;
 
     const target = () => st.auto + st.scroll + st.drag;

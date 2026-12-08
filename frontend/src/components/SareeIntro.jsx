@@ -8,7 +8,7 @@ export const introPlaying = () => typeof window !== 'undefined' && window.__dsIn
 
 const ENTER = 900; // the silk glides in from the right over the page (CSS, see .ds-saree)
 const REST = 250; // settles for a beat
-const PEEL = 1600; // then rolls away from the bottom-right corner
+const PEEL = 2100; // then rolls away from the bottom-right corner
 
 /** Draw the silk SVG onto a canvas for the WebGL peel, pixel for pixel as shown. */
 function rasterise(svg) {

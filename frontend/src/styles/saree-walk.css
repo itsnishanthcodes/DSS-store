@@ -28,7 +28,7 @@
   100% { transform: none; opacity: 1; }
 }
 /* fallback when WebGL is missing: a curved reveal after the glide */
-.ds-saree--css { animation: ds-saree-enter 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) both, ds-saree-peel 1.6s cubic-bezier(0.45, 0, 0.25, 1) 1.15s forwards; }
+.ds-saree--css { animation: ds-saree-enter 0.9s cubic-bezier(0.22, 0.8, 0.24, 1) both, ds-saree-peel 2.1s cubic-bezier(0.45, 0, 0.25, 1) 1.15s forwards; }
 .ds-saree__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* once the WebGL sheet is drawing, the SVG silk underneath steps aside */
 .ds-saree--gl .ds-saree__silk { visibility: hidden; }
@@ -69,7 +69,7 @@
       rgba(0, 0, 0, 0.45) calc(var(--ds-peel) + 2px),
       transparent calc(var(--ds-peel) + 70px));
   opacity: 0;
-  animation: ds-saree-fold 1.6s linear 1.15s forwards;
+  animation: ds-saree-fold 2.1s linear 1.15s forwards;
 }
 .ds-saree__mark {
   position: absolute;
