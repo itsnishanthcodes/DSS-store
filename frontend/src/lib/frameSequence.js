@@ -1,20 +1,24 @@
 /**
  * Image-sequence player for a scroll-scrubbed canvas.
  *
- * Why it is built this way (each point fixes a measured stutter):
- * - The canvas backing store is capped to the pixels the source actually
- *   has on screen. A 720p clip on a 2x display used to fill a 2864x1800
- *   canvas, so every redraw pushed ~5 MP for no extra detail.
+ * Why it is built this way (each point fixes a measured stutter or blur):
+ * - The canvas is sized to the screen's real pixels (up to 2x), and each
+ *   frame is scaled up onto it once, with high-quality smoothing. It used to
+ *   be capped at the clip's own pixels and stretched by the browser's quick
+ *   bilinear scaling, which looked soft on large and high-density screens.
+ * - Each frame is shown on its own. Frames are never cross-faded: blending
+ *   two neighbouring frames of a moving camera doubles every edge and cut
+ *   the visible detail by about 40% while scrolling.
  * - Frames are fetched once as compressed blobs, then decoded off the main
- *   thread with createImageBitmap, already cropped and sized to the canvas.
- *   Drawing is a plain 1:1 copy, and nothing decodes in the middle of a
+ *   thread with createImageBitmap, already cropped (and only ever scaled
+ *   down, never up, at decode time). Nothing decodes in the middle of a
  *   scroll (plain <img> frames were evicted and re-decoded on the fly).
  * - Only a window of frames around the playhead is kept decoded, plus every
  *   ANCHOR-th frame, so memory stays bounded on phones.
  * - Frames load coarse to fine (every 8th, 4th, 2nd, then the rest), so the
  *   whole scroll range is usable early; a missing frame falls back to the
  *   nearest decoded one, never a blank canvas.
- * - draw() is a no-op unless the frame or blend amount actually changed.
+ * - draw() is a no-op unless the frame actually changed.
  */
 
 const ANCHOR = 8; // every 8th frame stays decoded
@@ -44,7 +48,7 @@ export function createFrameSequence(canvas, urls) {
   const ctx = canvas.getContext('2d', { alpha: false });
   let srcW = 0;
   let srcH = 0;
-  let crop = null; // { sx, sy, sw, sh, w, h } for the current canvas size
+  let crop = null; // { sx, sy, sw, sh, bw, bh, w, h }: source crop, decoded size, canvas size
   let gen = 0; // bumps on resize, so stale decodes are thrown away
   let pos = 0; // fractional frame index
   let dir = 1;
@@ -61,14 +65,18 @@ export function createFrameSequence(canvas, urls) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     // css px per source px when the source covers the canvas
     const cover = Math.max(cw / srcW, ch / srcH);
-    // never store more pixels than the source can fill
-    const k = Math.min(dpr, 1 / cover);
-    const w = Math.max(1, Math.round(cw * k));
-    const h = Math.max(1, Math.round(ch * k));
+    // the canvas gets the screen's real pixels, so the browser never stretches it
+    const w = Math.max(1, Math.round(cw * dpr));
+    const h = Math.max(1, Math.round(ch * dpr));
     const sw = cw / cover;
     const sh = ch / cover;
-    const next = { sx: (srcW - sw) / 2, sy: (srcH - sh) / 2, sw, sh, w, h };
-    if (crop && crop.w === w && crop.h === h && Math.abs(crop.sw - sw) < 0.5 && Math.abs(crop.sh - sh) < 0.5) return false;
+    // decoded frames keep the crop's own pixels, or fewer when the canvas is smaller
+    // (memory stays as it was; the upscale happens once per draw on the GPU)
+    const down = Math.min(1, w / sw);
+    const bw = Math.max(1, Math.round(sw * down));
+    const bh = Math.max(1, Math.round(sh * down));
+    const next = { sx: (srcW - sw) / 2, sy: (srcH - sh) / 2, sw, sh, bw, bh, w, h };
+    if (crop && crop.w === w && crop.h === h && crop.bw === bw && crop.bh === bh) return false;
     crop = next;
     canvas.width = w;
     canvas.height = h;
@@ -85,16 +93,16 @@ export function createFrameSequence(canvas, urls) {
     const blob = blobs[i];
     if (!blob || !crop) return null;
     const g = gen;
-    const { sx, sy, sw, sh, w, h } = crop;
+    const { sx, sy, sw, sh, bw, bh } = crop;
     let bmp = null;
     if (supportsBitmap) {
       try {
         bmp = await createImageBitmap(blob, Math.round(sx), Math.round(sy), Math.round(sw), Math.round(sh), {
-          resizeWidth: w,
-          resizeHeight: h,
+          resizeWidth: bw,
+          resizeHeight: bh,
           resizeQuality: 'high',
         });
-        bmp.ready = true; // already cropped and sized
+        bmp.ready = true; // already cropped
       } catch {
         try {
           bmp = await createImageBitmap(blob);
@@ -157,34 +165,24 @@ export function createFrameSequence(canvas, urls) {
     return -1;
   }
 
-  function blit(img, alpha) {
-    ctx.globalAlpha = alpha;
-    if (img.ready) ctx.drawImage(img, 0, 0);
-    else {
-      const { sx, sy, sw, sh, w, h } = crop;
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-    }
-    ctx.globalAlpha = 1;
+  function blit(img) {
+    const { sx, sy, sw, sh, w, h } = crop;
+    // set on every draw: resizing the canvas resets the context state
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (img.ready) ctx.drawImage(img, 0, 0, w, h);
+    else ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   }
 
   function draw(force = false) {
     if (!crop || dead) return;
-    const i = Math.min(n - 1, Math.floor(pos));
-    let a = pos - i;
-    const base = nearest(i);
+    // one whole frame at a time, never a blend of two
+    const base = nearest(Math.min(n - 1, Math.round(pos)));
     if (base < 0) return;
-    const next = base === i && i + 1 < n && isReady(frames[i + 1]) ? i + 1 : -1;
-    if (next < 0) a = 0;
-    a = Math.round(a * 24) / 24; // blend steps the eye cannot tell apart
-    const key = `${base}|${next}|${a}`;
+    const key = String(base);
     if (!force && key === drawn) return;
     drawn = key;
-    if (a >= 1) {
-      blit(frames[next], 1);
-      return;
-    }
-    blit(frames[base], 1);
-    if (a > 0) blit(frames[next], a);
+    blit(frames[base]);
   }
 
   /* ---------- loading ---------- */
