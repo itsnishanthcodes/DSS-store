@@ -39,6 +39,9 @@
   transform-style: preserve-3d;
   /* the viewer stands inside the ring: pull it forward, then turn it */
   transform: translateZ(calc(var(--r, 600px) - var(--near))) rotateY(var(--turn, 0deg));
+  /* the spin's own flat box sits far in front of the cards (it is pulled
+     forward by the radius) and would swallow every click; only cards take them */
+  pointer-events: none;
 }
 .ds-ring__slot {
   position: absolute;
@@ -58,7 +61,8 @@
   background: var(--ds-surface);
   color: #fff;
   text-align: left;
-  cursor: inherit;
+  cursor: pointer;
+  pointer-events: auto;
   box-shadow: 0 34px 50px -30px rgba(27, 12, 12, 0.55);
 }
 .ds-ring__card::before { /* a fine zari line inside the edge */
