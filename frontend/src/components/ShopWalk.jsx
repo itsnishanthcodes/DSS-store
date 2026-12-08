@@ -13,6 +13,8 @@ gsap.registerPlugin(ScrollTrigger);
  *   { "frames": [...], "framesMobile": [...] } a rendered video, one image per frame
  *                                              (16:9, plus an optional portrait crop), or
  *   { "photos": [...], "photosMobile": [...] } stills in order (16:9 and 3:4 crops).
+ * A frames spec may add "at": [...], the clip position (0..1) of each frame, so fast
+ * moments can carry extra in-between frames without changing the scroll timing.
  * Paths are relative to /assets/shop-walk/.
  *
  * Stills are joined with a cinematic "dolly through": the current view pushes
@@ -134,7 +136,7 @@ export default function ShopWalk({ navigate }) {
     const urls = list.map(resolve);
     if (mode === 'frames') {
       state.current.seq?.destroy();
-      const seq = createFrameSequence(c, urls);
+      const seq = createFrameSequence(c, urls, spec.at); // `at`: clip position of each frame, shared by both crops
       seq.onFirstFrame = () => setReady(true);
       state.current = { ...state.current, mode, imgs: [], seq };
       draw();

@@ -21,9 +21,9 @@
  * - draw() is a no-op unless the frame actually changed.
  */
 
-const ANCHOR = 8; // every 8th frame stays decoded
-const AHEAD = 14; // frames decoded in the scroll direction
-const BEHIND = 6; // and behind it
+const ANCHORS = 15; // about this many frames, spread over the clip, stay decoded
+const AHEAD = 20; // frames decoded in the scroll direction
+const BEHIND = 8; // and behind it
 const FETCHES = 6; // parallel downloads
 
 const supportsBitmap = typeof createImageBitmap === 'function';
@@ -41,8 +41,32 @@ function loadImg(blob) {
   });
 }
 
-export function createFrameSequence(canvas, urls) {
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {string[]} urls frames in order
+ * @param {number[]} [at] optional clip position (0..1) of each frame. Lets a fast part of the
+ *   clip (the turn into the lounge) carry extra in-between frames without changing how far
+ *   you scroll for it. Without it, frames are spread evenly.
+ */
+export function createFrameSequence(canvas, urls, at) {
   const n = urls.length;
+  const ANCHOR = Math.max(8, Math.round(n / ANCHORS));
+  const times = Array.isArray(at) && at.length === n ? at : null;
+  // clip position (0..1) -> fractional frame index
+  const indexAt = (p) => {
+    if (!times) return p * (n - 1);
+    if (p <= times[0]) return 0;
+    if (p >= times[n - 1]) return n - 1;
+    let lo = 0;
+    let hi = n - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (times[mid] <= p) lo = mid;
+      else hi = mid;
+    }
+    const span = times[hi] - times[lo] || 1;
+    return lo + (p - times[lo]) / span;
+  };
   const blobs = new Array(n); // compressed bytes (small), kept for the page's life
   const frames = new Array(n); // decoded, canvas-sized frames, or a pending promise
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -241,7 +265,7 @@ export function createFrameSequence(canvas, urls) {
   return {
     /** progress 0..1 along the clip */
     seek(p) {
-      const next = Math.min(n - 1, Math.max(0, p * (n - 1)));
+      const next = Math.min(n - 1, Math.max(0, indexAt(p)));
       if (next !== pos) dir = next > pos ? 1 : -1;
       const moved = Math.round(next) !== Math.round(pos);
       pos = next;
