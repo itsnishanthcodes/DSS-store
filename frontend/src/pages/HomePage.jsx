@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Truck, RefreshCw, Banknote, Ruler, Gift, ShieldCheck, Heart, Sparkles, Store, Scissors, Phone, Award } from 'lucide-react';
+import { ArrowRight, Truck, RefreshCw, Banknote, Ruler, Gift, ShieldCheck, Heart, Sparkles, Store, Scissors, Phone, Award } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useShop } from '../context/ShopContext';
@@ -13,6 +13,7 @@ import { DEPARTMENTS, productDepartment, deptColor, getDepartment } from '../lib
 import { SectionTitle, TempleBorder, Toran, KolamMark } from '../components/Heritage';
 import { resolveHome, pickProducts, linkTarget } from '../lib/homeStudio';
 import ShopWalk from '../components/ShopWalk';
+import { SignatureRing, CategoryArches, OccasionPanels } from '../components/HomeCurves';
 import '../styles/home.css';
 import '../styles/saree-walk.css';
 
@@ -261,200 +262,7 @@ function Walkthrough({ cfg, navigate }) {
   );
 }
 
-/* ---------- 3. Curvy category path ---------- */
-function CurvyCategories({ cfg, collections, navigate }) {
-  const box = useRef(null);
-  const [path, setPath] = useState('');
-  const cats = useMemo(() => {
-    // Interleave departments so the path alternates Men, Women, Kids
-    const by = DEPARTMENTS.map((d) => collections.filter((c) => (c.parentCategories || []).includes(d.id)));
-    const out = [];
-    for (let i = 0; out.length < 9 && i < 6; i++) by.forEach((list, j) => list[i] && out.length < 9 && out.push({ ...list[i], dept: DEPARTMENTS[j].id }));
-    return out;
-  }, [collections]);
-
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return undefined;
-    let ctx;
-    const layout = () => {
-      ctx?.revert();
-      const blobs = [...el.querySelectorAll('.ds-blob')];
-      if (el.clientWidth < 860) {
-        el.style.height = '';
-        setPath('');
-        blobs.forEach((b) => {
-          b.style.left = '';
-          b.style.top = '';
-        });
-        return;
-      }
-      const W = el.clientWidth;
-      // Fixed serpentine anchors (3 per row) so cards never collide,
-      // with a smooth thread drawn through them and U-turns at the edges.
-      const XS = [0.16, 0.5, 0.84];
-      const ROW = 370;
-      const anchors = blobs.map((_, i) => {
-        const r = Math.floor(i / 3);
-        const c = i % 3;
-        const x = (r % 2 === 0 ? XS[c] : XS[2 - c]) * W;
-        const y = 150 + r * ROW + (c === 1 ? (r % 2 ? -46 : 46) : 0);
-        return { x, y };
-      });
-      const pts = [{ x: W * 0.0, y: 90 }];
-      anchors.forEach((a, i) => {
-        pts.push(a);
-        const r = Math.floor(i / 3);
-        if (i % 3 === 2 && i < anchors.length - 1) pts.push({ x: (r % 2 === 0 ? 0.98 : 0.02) * W, y: 150 + r * ROW + ROW / 2 });
-      });
-      const last = anchors[anchors.length - 1] || { x: W / 2, y: 150 };
-      const lr = Math.floor((anchors.length - 1) / 3);
-      pts.push({ x: last.x + (lr % 2 === 0 ? 1 : -1) * W * 0.12, y: last.y + 120 });
-      // Catmull-Rom through the points, as cubic Beziers
-      let d = `M ${pts[0].x} ${pts[0].y}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i - 1] || pts[i];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[i + 2] || p2;
-        d += ` C ${p1.x + (p2.x - p0.x) / 6} ${p1.y + (p2.y - p0.y) / 6}, ${p2.x - (p3.x - p1.x) / 6} ${p2.y - (p3.y - p1.y) / 6}, ${p2.x} ${p2.y}`;
-      }
-      el.style.height = `${Math.max(...anchors.map((a) => a.y), 150) + 210}px`;
-      setPath(d);
-      requestAnimationFrame(() => {
-        const p = el.querySelector('.ds-curvy__live');
-        if (!p) return;
-        const L = p.getTotalLength();
-        // where along the thread each card sits, for the scroll timing
-        const samples = Array.from({ length: 300 }, (_, k) => {
-          const q = p.getPointAtLength((L * k) / 299);
-          return { f: k / 299, x: q.x, y: q.y };
-        });
-        const fr = anchors.map((a) => samples.reduce((best, sp) => (Math.hypot(sp.x - a.x, sp.y - a.y) < Math.hypot(best.x - a.x, best.y - a.y) ? sp : best)).f);
-        blobs.forEach((b, i) => {
-          b.style.left = `${anchors[i].x}px`;
-          b.style.top = `${anchors[i].y}px`;
-        });
-        if (prefersReduced()) return;
-        ctx = gsap.context(() => {
-          gsap.set(p, { strokeDasharray: L, strokeDashoffset: L });
-          gsap.set(blobs, { scale: 0.5, opacity: 0, xPercent: -50, yPercent: -50 });
-          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 75%', end: 'bottom 70%', scrub: 0.6 } });
-          tl.to(p, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0);
-          blobs.forEach((b, i) => tl.to(b, { scale: 1, opacity: 1, duration: 0.12, ease: 'back.out(2)' }, Math.max(0, fr[i] - 0.06)));
-        }, el);
-      });
-    };
-    layout();
-    const ro = new ResizeObserver(() => layout());
-    ro.observe(el);
-    return () => {
-      ro.disconnect();
-      ctx?.revert();
-    };
-  }, [cats.length]);
-
-  return (
-    <section className="ds-band">
-      <div className="ds-wrap">
-        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script}>
-          <button type="button" className="ds-btn ds-btn--ghost" onClick={() => navigate('collection', 'all')}>
-            All categories <ArrowRight />
-          </button>
-        </SectionHead>
-        <div className="ds-curvy" ref={box}>
-          {path && (
-            <svg className="ds-curvy__svg" aria-hidden="true">
-              <path d={path} fill="none" stroke="var(--ds-line)" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" />
-              <path className="ds-curvy__live" d={path} fill="none" stroke="var(--ds-accent)" strokeWidth="6" strokeLinecap="round" />
-            </svg>
-          )}
-          {cats.map((c) => (
-            <button type="button" key={c.slug} className="ds-blob" style={{ '--c': deptColor(c.dept) }} onClick={() => navigate('collection', c.slug)}>
-              <div className="ds-blob__shape">{c.imageUrl && <img src={c.imageUrl} alt="" loading="lazy" />}</div>
-              <b>{c.name}</b>
-              <small>{getDepartment(c.dept)?.name}</small>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 4. Curved wall of signature pieces ---------- */
-function ArcCarousel({ cfg, items, navigate }) {
-  const track = useRef(null);
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return undefined;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const mid = el.scrollLeft + el.clientWidth / 2;
-      el.querySelectorAll('.ds-arc__item').forEach((it) => {
-        const c = it.offsetLeft + it.offsetWidth / 2;
-        const d = Math.max(-1.6, Math.min(1.6, (c - mid) / el.clientWidth));
-        it.style.transform = `translateY(${Math.abs(d) * 46}px) rotateY(${d * -28}deg) scale(${1 - Math.abs(d) * 0.06})`;
-      });
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    // start a little in, so cards curve on both sides
-    el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) * 0.25);
-    return () => {
-      el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cancelAnimationFrame(raf);
-    };
-  }, [items.length]);
-
-  const nudge = (dir) => track.current?.scrollBy({ left: dir * track.current.clientWidth * 0.5, behavior: 'smooth' });
-
-  return (
-    <section className="ds-band" style={{ paddingBottom: 0 }}>
-      <div className="ds-wrap">
-        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script}>
-          <div className="ds-arc__nav">
-            <button type="button" aria-label="Previous" onClick={() => nudge(-1)}>
-              <ChevronLeft />
-            </button>
-            <button type="button" aria-label="Next" onClick={() => nudge(1)}>
-              <ChevronRight />
-            </button>
-          </div>
-        </SectionHead>
-      </div>
-      <div className="ds-arc">
-        <div
-          className="ds-arc__track"
-          ref={track}
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowRight') nudge(1);
-            if (e.key === 'ArrowLeft') nudge(-1);
-          }}
-        >
-          {items.map((p) => (
-            <div className="ds-arc__item" key={p.id}>
-              <button type="button" className="ds-arc__card" onClick={() => navigate('product', p.handle)}>
-                <img src={p.images?.[0]} alt="" loading="lazy" />
-                <span className="ds-arc__cap">
-                  <b>{p.title}</b>
-                  <span>₹{Number(p.price).toLocaleString('en-IN')}</span>
-                </span>
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+/* Category arches, signature ring and occasion panels live in components/HomeCurves.jsx */
 
 /* ---------- 5. Festive band with wavy edges ---------- */
 function festivalNow(calendar, date = new Date()) {
@@ -472,7 +280,9 @@ function FestiveBand({ cfg, items, navigate }) {
   const loop = [...items, ...items];
   return (
     <section className="ds-festive">
-      <TempleBorder tone="gold" className="ds-festive__edge" />
+      <svg className="ds-festive__wave ds-festive__wave--top" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 60 V34 C 180 4, 360 4, 540 26 S 900 58, 1080 30 S 1340 2, 1440 22 V60 Z" fill="currentColor" />
+      </svg>
       <div className="ds-wrap ds-festive__inner">
         <div className="ds-reveal">
           <p className="ds-eyebrow" style={{ color: 'var(--ds-gold)' }}>
@@ -517,7 +327,9 @@ function FestiveBand({ cfg, items, navigate }) {
           </div>
         </div>
       </div>
-      <TempleBorder tone="gold" flip className="ds-festive__edge" />
+      <svg className="ds-festive__wave ds-festive__wave--bottom" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 60 V34 C 180 4, 360 4, 540 26 S 900 58, 1080 30 S 1340 2, 1440 22 V60 Z" fill="currentColor" />
+      </svg>
     </section>
   );
 }
@@ -544,36 +356,6 @@ function CmsBanners({ banners, navigate }) {
             <img src={b.desktop_image_url} alt={b.title || 'Offer'} style={{ width: '100%', display: 'block', aspectRatio: '16/7', objectFit: 'cover' }} loading="lazy" />
           </button>
         ))}
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Life's auspicious moments ---------- */
-function Occasions({ cfg, navigate }) {
-  return (
-    <section className="ds-band ds-occasions">
-      <div className="ds-wrap">
-        <SectionHead kicker={cfg.kicker} title={cfg.title} script={cfg.script} center />
-        {cfg.lead && (
-          <p className="ds-lead ds-reveal" style={{ margin: '-6px auto 34px', textAlign: 'center' }}>
-            {cfg.lead}
-          </p>
-        )}
-        <div className="ds-occ6">
-          {cfg.items.map((o, i) => (
-            <button type="button" key={o.id || i} className="ds-occ6__card ds-reveal" style={{ transitionDelay: `${(i % 3) * 0.08}s` }} onClick={() => navigate(...linkTarget(o.link))}>
-              {o.image ? <img src={o.image} alt="" loading="lazy" /> : <span className="ds-occ6__noimg" />}
-              <span className="ds-occ6__body">
-                <b>{o.name}</b>
-                <small>{o.line}</small>
-                <span className="ds-occ6__go">
-                  Shop the look <ArrowRight size={16} />
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -797,15 +579,15 @@ export default function HomePage() {
 
   const render = {
     walkthrough: () => <Walkthrough cfg={S.walkthrough} navigate={navigate} />,
-    occasions: () => <Occasions cfg={S.occasions} navigate={navigate} />,
+    occasions: () => <OccasionPanels cfg={S.occasions} navigate={navigate} />,
     categories: () => (
       <>
         <TempleBorder tone="accent" className="ds-divider" />
-        <CurvyCategories cfg={S.categories} collections={collections} navigate={navigate} />
+        <CategoryArches cfg={S.categories} collections={collections} navigate={navigate} />
       </>
     ),
     weaves: () => <WeaveGuide cfg={S.weaves} navigate={navigate} />,
-    signatures: () => (signatures.length ? <ArcCarousel cfg={S.signatures} items={signatures} navigate={navigate} /> : null),
+    signatures: () => (signatures.length ? <SignatureRing cfg={S.signatures} items={signatures} navigate={navigate} /> : null),
     festive: () => <FestiveBand cfg={S.festive} items={festive} navigate={navigate} />,
     trending: () => (
       <section className="ds-band">

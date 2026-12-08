@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Curved homepage showcases (HomeCurves.jsx)
+   ========================================================================== */
+
+/* ---------- Signature ring ---------- */
+.ds-ring-sec { padding-bottom: clamp(40px, 5vw, 70px); overflow: hidden; }
+.ds-ring {
+  --card-w: clamp(170px, 19vw, 270px);
+  --card-h: calc(var(--card-w) * 1.4);
+  --near: 130px; /* how far in front of the screen plane the ring's front card sits back */
+  position: relative;
+  height: calc(var(--card-h) + clamp(150px, 15vw, 230px));
+  perspective: 1000px;
+  perspective-origin: 50% 40%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  outline: none;
+}
+.ds-ring:active { cursor: grabbing; }
+.ds-ring:focus-visible { box-shadow: inset 0 0 0 2px var(--ds-accent); }
+/* the curved floor the pieces stand on */
+.ds-ring__floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 58%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 100%, transparent), var(--ds-bg));
+  -webkit-mask-image: radial-gradient(ellipse 52% 120% at 50% -62%, transparent 70%, #000 70.4%);
+  mask-image: radial-gradient(ellipse 52% 120% at 50% -62%, transparent 70%, #000 70.4%);
+}
+.ds-ring__spin {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
+  transform-style: preserve-3d;
+  /* the viewer stands inside the ring: pull it forward, then turn it */
+  transform: translateZ(calc(var(--r, 600px) - var(--near))) rotateY(var(--turn, 0deg));
+}
+.ds-ring__slot {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(calc(var(--i) * var(--step))) translateZ(calc(var(--r, 600px) * -1));
+  backface-visibility: hidden;
+}
+.ds-ring__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  overflow: hidden;
+  background: var(--ds-surface);
+  color: #fff;
+  text-align: left;
+  cursor: inherit;
+  box-shadow: 0 34px 50px -30px rgba(27, 12, 12, 0.55);
+}
+.ds-ring__card::before { /* a fine zari line inside the edge */
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--ds-gold) 70%, #fff);
+  border-radius: calc(var(--ds-radius-sm) - 4px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.ds-ring__card::after { content: ''; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, rgba(16, 7, 7, 0.82)); }
+.ds-ring__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ds-ring__cap { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 2; }
+.ds-ring__cap b { display: block; font-family: var(--ds-font-display); font-weight: var(--ds-display-weight); font-size: clamp(18px, 1.6vw, 23px); line-height: 1.1; }
+.ds-ring__cap span { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 700; color: color-mix(in srgb, var(--ds-gold) 55%, #fff); }
+.ds-ring__now { position: relative; display: flex; justify-content: center; align-items: baseline; gap: 18px; margin: 4px auto 0; padding: 0 20px; text-align: center; flex-wrap: wrap; }
+.ds-ring__now > span { font-family: var(--ds-font-display); font-size: clamp(20px, 2vw, 26px); color: var(--ds-ink); }
+.ds-ring__now button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 0; font: inherit; font-weight: 700; font-size: 14px; color: var(--ds-accent); cursor: pointer; border-bottom: 1.5px solid currentColor; }
+
+/* ---------- Category arches ---------- */
+.ds-arches-sec { overflow: hidden; }
+.ds-arches {
+  --w: clamp(120px, 11.4vw, 178px);
+  --lift: clamp(40px, 5vw, 78px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(12px, 1.6vw, 26px);
+  padding: 10px max(4vw, 16px) calc(var(--lift) + 20px);
+}
+.ds-catarch {
+  flex: 0 0 var(--w);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-ink);
+  text-align: center;
+  cursor: pointer;
+  /* set along an arch: the middle stands highest, the ends dip and lean out */
+  transform: translateY(calc(var(--au) * var(--au) * var(--lift))) rotate(calc(var(--u) * 7deg));
+  transform-origin: 50% 100%;
+  opacity: 0;
+  translate: 0 70px;
+  transition: translate 1s var(--ds-ease) calc(var(--au) * 0.32s), opacity 0.8s ease calc(var(--au) * 0.32s);
+}
+.ds-arches.is-in .ds-catarch { opacity: 1; translate: 0 0; }
+.ds-catarch__win {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4.5;
+  border-radius: 999px 999px var(--ds-radius-sm) var(--ds-radius-sm);
+  overflow: hidden;
+  background: var(--ds-surface);
+  box-shadow: 0 0 0 5px var(--ds-bg), 0 0 0 6px color-mix(in srgb, var(--ds-gold) 50%, transparent), 0 26px 40px -26px rgba(27, 12, 12, 0.55);
+  transition: transform 0.6s var(--ds-ease);
+}
+.ds-catarch__win img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.1s var(--ds-ease); }
+.ds-catarch:hover .ds-catarch__win, .ds-catarch:focus-visible .ds-catarch__win { transform: translateY(-10px); }
+.ds-catarch:hover .ds-catarch__win img { transform: scale(1.08); }
+.ds-catarch:focus-visible { outline: none; }
+.ds-catarch:focus-visible .ds-catarch__win { box-shadow: 0 0 0 5px var(--ds-bg), 0 0 0 7px var(--ds-accent); }
+.ds-catarch b { display: block; margin-top: 16px; font-family: var(--ds-font-display); font-weight: var(--ds-display-weight); font-size: clamp(17px, 1.45vw, 21px); line-height: 1.15; }
+.ds-catarch small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 700; color: var(--c); }
+
+/* ---------- Occasion panels ---------- */
+.ds-occp__lead { margin: -8px 0 30px; max-width: 58ch; }
+.ds-occp { display: flex; gap: clamp(8px, 0.9vw, 14px); height: clamp(430px, 40vw, 560px); }
+.ds-occp__panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  background: var(--ds-dark);
+  color: var(--ds-on-dark);
+  transition: flex-grow 0.75s var(--ds-ease);
+}
+.ds-occp__panel.is-open { flex-grow: 5.4; }
+.ds-occp__panel > img, .ds-occp__noimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.06); filter: saturate(0.7) brightness(0.62); transition: filter 0.75s ease, transform 1.2s var(--ds-ease); }
+.ds-occp__panel.is-open > img { filter: none; transform: none; }
+.ds-occp__panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(18, 8, 8, 0.78)); pointer-events: none; }
+.ds-occp__tab { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.ds-occp__tab:focus-visible { outline: 2px solid var(--ds-gold); outline-offset: -6px; border-radius: var(--ds-radius); }
+.ds-occp__name {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  font-family: var(--ds-font-display);
+  font-weight: var(--ds-display-weight);
+  font-size: clamp(20px, 1.8vw, 27px);
+  white-space: nowrap;
+  transition: opacity 0.35s ease;
+}
+.ds-occp__panel.is-open .ds-occp__name { opacity: 0; }
+.ds-occp__body { position: absolute; left: clamp(20px, 2.6vw, 38px); right: 20px; bottom: clamp(20px, 2.6vw, 34px); z-index: 2; max-width: 34ch; pointer-events: none; opacity: 0; translate: 0 18px; transition: opacity 0.4s ease, translate 0.6s var(--ds-ease); }
+.ds-occp__panel.is-open .ds-occp__body { opacity: 1; translate: 0 0; transition-delay: 0.25s; }
+.ds-occp__body b { display: block; font-family: var(--ds-font-display); font-weight: var(--ds-display-weight); font-size: clamp(28px, 3vw, 44px); line-height: 1.02; }
+.ds-occp__body p { margin: 10px 0 18px; font-size: 15px; line-height: 1.55; color: color-mix(in srgb, var(--ds-on-dark) 82%, transparent); }
+.ds-occp__go { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--ds-on-dark); color: var(--ds-dark); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.ds-occp__go:hover { background: var(--ds-gold); }
+
+/* ---------- Festive band: soft waves in place of straight edges ---------- */
+.ds-festive { margin-block: 90px; }
+.ds-festive__wave { display: block; height: clamp(34px, 4vw, 60px); }
+.ds-festive__wave--top { top: calc(clamp(34px, 4vw, 60px) * -1 + 1px); }
+.ds-festive__wave--bottom { bottom: calc(clamp(34px, 4vw, 60px) * -1 + 1px); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+  .ds-ring { --card-w: min(56vw, 230px); --near: 90px; perspective: 700px; }
+  .ds-arches { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; --w: 40vw; --lift: 0px; padding-bottom: 20px; }
+  .ds-arches::-webkit-scrollbar { display: none; }
+  .ds-catarch { scroll-snap-align: center; transform: none; }
+  .ds-occp { flex-direction: column; height: auto; }
+  .ds-occp__panel { flex: 0 0 76px; transition: flex-basis 0.6s var(--ds-ease); }
+  .ds-occp__panel.is-open { flex: 0 0 min(110vw, 420px); }
+  .ds-occp__name { left: 22px; bottom: 50%; translate: 0 50%; writing-mode: horizontal-tb; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-catarch { opacity: 1; translate: none; transition: none; }
+  .ds-occp__panel, .ds-occp__panel > img, .ds-occp__body { transition: none; }
+}
