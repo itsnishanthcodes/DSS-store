@@ -52,6 +52,7 @@ import { API_BASE } from '../config/api';
 import { buildUploadForm } from '../lib/imageUpload';
 import BannerStudio from '../components/BannerStudio';
 import HomeStudio from '../components/HomeStudio';
+import DeptBannersManager from '../components/DeptBannersManager';
 import ProductEditor from '../components/ProductEditor';
 import BrandLogo from '../components/BrandLogo';
 
@@ -1653,6 +1654,12 @@ export default function AdminPage() {
           20
         </span>
       ),
+    },
+    {
+      id: 'dept-banners',
+      label: 'Department Banners',
+      icon: ImageIcon,
+      badge: null,
     },
     {
       id: 'customers',
@@ -3589,6 +3596,13 @@ export default function AdminPage() {
         {activeTab === 'home-studio' && (
           <TabErrorBoundary>
             <HomeStudio token={token} showToast={showToast} />
+          </TabErrorBoundary>
+        )}
+
+        {/* DEPARTMENT BANNERS TAB: the two photos at the top of the Men, Women and Kids pages */}
+        {activeTab === 'dept-banners' && (
+          <TabErrorBoundary>
+            <DeptBannersManager token={token} showToast={showToast} />
           </TabErrorBoundary>
         )}
 

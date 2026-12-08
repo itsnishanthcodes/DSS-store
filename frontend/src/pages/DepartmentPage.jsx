@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useSeo, breadcrumbJsonLd } from '../lib/seo';
@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard';
 import CatalogError, { useCatalogFailed } from '../components/CatalogError';
 import { categoriesForDepartment, deptColor, getDepartment, productDepartment, SIZE_PRESETS } from '../lib/departments';
 import { TempleBorder, Toran, KolamMark, SectionTitle } from '../components/Heritage';
+import { BUILT_IN_BANNERS, bannerSrcSet, useDeptBanners } from '../lib/deptBanners';
 import '../styles/home.css';
 
 const OCC_NOTES = ['Under ₹999', 'Smart and easy', 'Bright and rich', 'Silk and zari'];
@@ -15,6 +16,40 @@ const KID_TABS = [
   { id: 'boys', name: 'Boys', cats: ['boys-sets', 'kids-ethnic'] },
   { id: 'babies', name: 'Babies', cats: ['babywear'] },
 ];
+
+/* One banner photo. Tries each candidate in turn (admin photo, product photo, built-in
+   photo) and moves on if one fails to load, so the banner never shows a broken image. */
+function BannerPhoto({ candidates }) {
+  const [step, setStep] = useState(0);
+  const [noSet, setNoSet] = useState(false);
+  const key = candidates.join('|');
+  useEffect(() => {
+    setStep(0);
+    setNoSet(false);
+  }, [key]);
+  const src = candidates[Math.min(step, candidates.length - 1)];
+  if (!src) return null;
+  const srcSet = noSet ? undefined : bannerSrcSet(src);
+  return (
+    <span className="ds-arch ds-dhero__photo">
+      <img
+        src={src}
+        srcSet={srcSet}
+        sizes={srcSet ? '(max-width: 860px) 45vw, 24vw' : undefined}
+        alt=""
+        loading="eager"
+        decoding="async"
+        onError={() => {
+          if (srcSet) setNoSet(true); // the small copy is missing: try the full photo first
+          else if (step < candidates.length - 1) {
+            setStep(step + 1);
+            setNoSet(false);
+          }
+        }}
+      />
+    </span>
+  );
+}
 
 export default function DepartmentPage({ departmentId }) {
   const { products, collections, navigate, catalogLoading } = useShop();
@@ -46,7 +81,16 @@ export default function DepartmentPage({ departmentId }) {
     return list;
   }, [products, collections, dept.id, kidTab, sort]);
 
-  const heroArt = items.slice(0, 2).map((p) => p.images?.[0]).filter(Boolean);
+  // Banner photos: the admin's choice, else the newest product photos, else built-in ones.
+  // Wait for the saved choice (and for the catalogue when a product photo is needed) so the
+  // banner does not swap pictures after it appears.
+  const { banners, ready: bannersReady } = useDeptBanners();
+  const productArt = items.slice(0, 2).map((p) => p.images?.[0]).filter(Boolean);
+  const heroArt = [0, 1].map((i) => {
+    const custom = banners[dept.id]?.[i];
+    if (!custom && (!bannersReady || catalogLoading)) return null;
+    return [...new Set([custom, productArt[i], BUILT_IN_BANNERS[dept.id][i]].filter(Boolean))];
+  });
   const occasionTarget = (i) => {
     const festive = cats.find((c) => (c.parentCategories || []).includes('festive'));
     return i >= 2 && festive ? festive.slug : cats[i % Math.max(1, cats.length)]?.slug || 'all';
@@ -76,11 +120,7 @@ export default function DepartmentPage({ departmentId }) {
             </button>
           </div>
           <div className="ds-dhero__art" aria-hidden="true">
-            {heroArt.map((src) => (
-              <span key={src} className="ds-arch ds-dhero__photo">
-                <img src={src} alt="" loading="eager" decoding="async" />
-              </span>
-            ))}
+            {heroArt.map((candidates, i) => (candidates ? <BannerPhoto key={i} candidates={candidates} /> : <span key={i} hidden />))}
           </div>
         </div>
         <TempleBorder className="ds-dhero__edge" />
