@@ -30,18 +30,6 @@ html[data-theme='mono'] .ds-door:nth-child(2) { background: #2a2a2a; }
 .ds-fabrics__track span::after { content: '✦'; margin-left: 44px; color: var(--ds-line); font-size: 0.6em; vertical-align: middle; }
 
 /* ---------- walkthrough ---------- */
-.ds-walk { position: relative; }
-.ds-walk__stage { height: 100svh; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 2fr); gap: 28px; align-items: center; padding-top: 70px; }
-.ds-walk__steps { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
-.ds-walk__steps li { padding: 14px 18px; border-radius: var(--ds-radius-sm); border: 1.5px solid var(--ds-line); opacity: 0.45; transition: opacity 0.4s, background 0.4s, border-color 0.4s, transform 0.4s var(--ds-ease); }
-.ds-walk__steps li.is-on { opacity: 1; background: var(--ds-surface); border-color: var(--ds-accent); transform: translateX(6px); }
-.ds-walk__steps b { display: block; font-family: var(--ds-font-display); font-weight: var(--ds-display-weight); font-size: 21px; }
-.ds-walk__steps span { font-size: 14px; color: var(--ds-mute); }
-.ds-walk__meter { height: 3px; background: var(--ds-line); border-radius: 3px; margin-top: 16px; overflow: hidden; }
-.ds-walk__meter i { display: block; height: 100%; width: 100%; background: var(--ds-accent); transform-origin: left; transform: scaleX(0); }
-.ds-walk__scene { position: relative; width: 100%; height: min(70svh, 640px); }
-.ds-walk__scene svg { width: 100%; height: 100%; overflow: visible; }
-.ds-walk__cta { position: absolute; left: 0; right: 0; bottom: -6px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; opacity: 0; }
 
 /* ---------- curvy categories ---------- */
 .ds-curvy { position: relative; height: 1170px; margin-top: 0; }
@@ -159,12 +147,6 @@ html[data-theme='mono'] .ds-dhero { background: #0a0a0a; }
   .ds-door { min-height: 340px; scroll-snap-align: start; }
   .ds-door:hover { translate: none; }
   .ds-door__row { flex-wrap: wrap; }
-  .ds-walk__stage { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 6px; padding-top: 74px; }
-  .ds-walk__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-  .ds-walk__steps li { padding: 8px; }
-  .ds-walk__steps b { font-size: 14px; }
-  .ds-walk__steps span { display: none; }
-  .ds-walk__scene { height: 48svh; }
   .ds-curvy { height: auto; display: flex; gap: 14px; overflow-x: auto; padding: 10px 4px 24px; scroll-snap-type: x mandatory; }
   .ds-curvy__svg { display: none; }
   .ds-curvy .ds-blob { position: static; transform: none !important; opacity: 1 !important; flex: none; width: 160px; scroll-snap-align: start; }

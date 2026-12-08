@@ -77,7 +77,6 @@ html[data-theme] body { font-family: var(--ds-font-body), var(--ds-font-tamil); 
 .ds-fabrics__track span:nth-child(2n) { color: var(--ds-accent); }
 .ds-fabrics__track span::after { content: '◆' !important; color: var(--ds-gold) !important; font-size: 0.4em !important; }
 
-.ds-walk__steps b em { font-style: normal; font-size: 0.72em; color: var(--ds-gold); margin-right: 6px; }
 .ds-divider { margin-block: 10px; opacity: 0.85; }
 
 /* ---------- occasions ---------- */

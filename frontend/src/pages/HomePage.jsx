@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Truck, RefreshCw, Banknote, Ruler, Gift, ShieldCheck, Heart, Sparkles, Store, Scissors, Phone, Award } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -135,131 +135,6 @@ function Hero({ cfg, productCount, navigate }) {
               </button>
             );
           })}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 2. Scroll walkthrough: thread to wardrobe ---------- */
-function Walkthrough({ cfg, navigate }) {
-  const root = useRef(null);
-  const [step, setStep] = useState(0);
-  const steps = [
-    ['Thread', 'Cotton and silk yarn, dyed in deep traditional colours.'],
-    ['Weave', 'Warp and weft cross on the loom, line by line.'],
-    ['Tailoring', 'The cloth becomes a shirt and a frock.'],
-    ['Family', 'Every generation finds its piece at DSS.'],
-  ];
-
-  const weave = useMemo(() => {
-    const cols = ['#c9a24a', '#7a1f2b', '#e9e0cf', '#2c3e5c'];
-    const v = Array.from({ length: 40 }, (_, i) => ({ x: 332 + i * 8.2, c: cols[i % 4] }));
-    const h = Array.from({ length: 33 }, (_, j) => ({ y: 142 + j * 8.2, c: cols[(j + 2) % 4] }));
-    return { v, h };
-  }, []);
-
-  useLayoutEffect(() => {
-    const el = root.current;
-    if (!el) return undefined;
-    const thread = el.querySelector('.ds-thread');
-    const len = thread.getTotalLength();
-    gsap.set(thread, { strokeDasharray: len, strokeDashoffset: len * 0.7 });
-    if (prefersReduced()) {
-      gsap.set(thread, { strokeDashoffset: 0 });
-      gsap.set(el.querySelectorAll('.wv,.wh'), { scale: 1 });
-      gsap.set(el.querySelectorAll('.gm'), { opacity: 1, x: (i) => [-220, 220][i], scale: 1 });
-      gsap.set(el.querySelector('.ds-walk__cta'), { opacity: 1 });
-      setStep(3);
-      return undefined;
-    }
-    const ctx = gsap.context(() => {
-      gsap.set('.wv', { scaleY: 0, transformOrigin: '50% 0%' });
-      gsap.set('.wh', { scaleX: 0, transformOrigin: '0% 50%' });
-      gsap.set('.gm', { opacity: 0, scale: 0.2, transformOrigin: '50% 50%' });
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: el,
-          start: 'top top',
-          end: () => (window.innerWidth < 860 ? '+=170%' : '+=280%'), // shorter on phones
-          scrub: 0.8,
-          pin: '.ds-walk__stage',
-          onUpdate: (self) => {
-            const p = self.progress;
-            setStep(p < 0.22 ? 0 : p < 0.48 ? 1 : p < 0.78 ? 2 : 3);
-          },
-        },
-      });
-      tl.to(thread, { strokeDashoffset: 0, duration: 2 })
-        .to('.wv', { scaleY: 1, stagger: 0.08, duration: 1 }, 1.6)
-        .to('.wh', { scaleX: 1, stagger: 0.08, duration: 1 }, 2)
-        .to('.ds-weave__photo', { opacity: 1, duration: 1 }, 3.3)
-        .to('.ds-weave', { opacity: 0, scale: 0.6, transformOrigin: '50% 50%', duration: 1 }, 4.4)
-        .to(thread, { opacity: 0.25, duration: 1 }, 4.4)
-        .to('.gm', { opacity: 1, scale: 1, x: (i) => [-220, 220][i], duration: 2, ease: 'power3.out', stagger: 0.12 }, 4.6)
-        .to('.ds-walk__cta', { opacity: 1, duration: 0.8 }, 6.6)
-        .to('.ds-walk__meter i', { scaleX: 1, duration: 7.4 }, 0);
-    }, el);
-    return () => ctx.revert();
-  }, []);
-
-  return (
-    <section className="ds-walk" ref={root} aria-label="From thread to wardrobe">
-      <div className="ds-walk__stage ds-wrap">
-        <div>
-          <h2 className="ds-h2">
-            {cfg.title} <span className="ds-script">{cfg.script}</span>
-          </h2>
-          <ol className="ds-walk__steps">
-            {steps.map(([t, d], i) => (
-              <li key={t} className={step === i ? 'is-on' : ''}>
-                <b>
-                  {t}
-                </b>
-                <span>{d}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="ds-walk__meter">
-            <i />
-          </div>
-        </div>
-        <div className="ds-walk__scene">
-          <svg viewBox="0 0 1000 560" role="img" aria-label="A thread weaving into cloth and becoming a shirt and a frock">
-            <path
-              className="ds-thread"
-              d="M-40 300 C120 140 220 460 360 300 S600 140 640 300 S880 460 1040 250"
-              fill="none"
-              stroke="var(--ds-accent)"
-              strokeWidth="7"
-              strokeLinecap="round"
-            />
-            <g className="ds-weave">
-              {weave.v.map((r, i) => (
-                <rect key={`v${i}`} className="wv" x={r.x} y="140" width="4" height="272" rx="1" fill={r.c} />
-              ))}
-              {weave.h.map((r, i) => (
-                <rect key={`h${i}`} className="wh" x="330" y={r.y} width="330" height="4" rx="1" fill={r.c} opacity="0.9" />
-              ))}
-              <image className="ds-weave__photo" href="/assets/home/weave-kanchipuram.webp" x="330" y="140" width="330" height="272" preserveAspectRatio="xMidYMid slice" opacity="0" />
-            </g>
-            {['shirt', 'frock'].map((g, i) => (
-              <g key={g} className="gm">
-                <image href={`/assets/home/walk-${g}.webp`} x="400" y="120" width="200" height="250" />
-                <text x="500" y="410" textAnchor="middle" fill="var(--ds-ink)" style={{ font: '700 30px var(--ds-font-display)' }}>
-                  {['Men', 'Kids'][i]}
-                </text>
-              </g>
-            ))}
-          </svg>
-          <div className="ds-walk__cta">
-            {DEPARTMENTS.map((d) => (
-              <button type="button" key={d.id} className="ds-btn" style={{ background: deptColor(d.id), borderColor: deptColor(d.id), color: '#fff' }} onClick={() => navigate('department', d.id)}>
-                Shop {d.name}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </section>
@@ -582,7 +457,7 @@ export default function HomePage() {
   );
 
   const render = {
-    walkthrough: () => <Walkthrough cfg={S.walkthrough} navigate={navigate} />,
+    // walkthrough (the old loom section) was removed from the homepage
     occasions: () => <OccasionPanels cfg={S.occasions} navigate={navigate} />,
     categories: () => (
       <>
