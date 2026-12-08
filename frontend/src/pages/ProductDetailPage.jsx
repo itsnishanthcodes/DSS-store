@@ -45,6 +45,7 @@ export default function ProductDetailPage({ productHandle }) {
   // Phones: once the main "Add to Bag" button scrolls away, keep a slim buy
   // bar above the bottom navigation so shoppers never have to scroll back.
   const ctaRef = useRef(null);
+  const swipeX = useRef(0);
   const [showBuyBar, setShowBuyBar] = useState(false);
   useEffect(() => {
     let raf = 0;
@@ -268,9 +269,10 @@ export default function ProductDetailPage({ productHandle }) {
 
       {/* Main PDP Grid: Gallery (Left) & Buy Box (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
-        {/* Left Column: arched media gallery. The thumbnails sit in their own
-            column with a fixed gap, and the tags and wishlist button sit in the
-            square lower corners so the arch never clips them. */}
+        {/* Left Column: media gallery. Thumbnails sit in their own column (a
+            row on phones); the main card is a 3:4 frame with the photo contained
+            so the whole garment shows. Swiping the main card on touch screens
+            steps through the images. */}
         <div className="lg:col-span-7 ds-pdp-gal">
           <div className="ds-pdp-gal__thumbs" role="tablist" aria-label="Product images">
             {images.map((img, idx) => (
@@ -289,7 +291,16 @@ export default function ProductDetailPage({ productHandle }) {
           </div>
 
           <div className="ds-pdp-gal__stage">
-            <div className="ds-pdp-arch ds-pdp-gal__main group">
+            <div
+              className="ds-pdp-arch ds-pdp-gal__main group"
+              onTouchStart={(e) => { swipeX.current = e.touches[0].clientX; }}
+              onTouchEnd={(e) => {
+                const dx = e.changedTouches[0].clientX - swipeX.current;
+                if (images.length > 1 && Math.abs(dx) > 40) {
+                  setActiveImageIndex((i) => (i + (dx < 0 ? 1 : -1) + images.length) % images.length);
+                }
+              }}
+            >
               <img
                 src={images[activeImageIndex]}
                 alt={product.title}
@@ -300,6 +311,9 @@ export default function ProductDetailPage({ productHandle }) {
                 height="1500"
                 className="transition-transform duration-700 ease-out group-hover:scale-105"
               />
+              {images.length > 1 && (
+                <span className="ds-pdp-gal__count" aria-hidden="true">{activeImageIndex + 1} / {images.length}</span>
+              )}
             </div>
 
             {(discountPercent || (product?.fabric && product.fabric.trim())) && (
