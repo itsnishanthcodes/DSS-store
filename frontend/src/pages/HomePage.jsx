@@ -61,7 +61,15 @@ function Hero({ cfg, productCount, navigate }) {
     };
     window.addEventListener('pointermove', onMove);
     const ctx = gsap.context(() => {
-      gsap.from('.ds-door', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.12, delay: 0.25 });
+      // plays when the doors come into view (they sit below the walkthrough, so a timer would finish off screen)
+      const tw = gsap.from('.ds-door', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: 0.12, paused: true });
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        tw.play();
+        io.disconnect();
+      }, { rootMargin: '0px 0px -12% 0px' });
+      io.observe(el.querySelector('.ds-doors') || el);
+      return () => io.disconnect();
     }, el);
     return () => {
       window.removeEventListener('pointermove', onMove);
@@ -174,7 +182,7 @@ function Walkthrough({ cfg, navigate }) {
         scrollTrigger: {
           trigger: el,
           start: 'top top',
-          end: '+=280%',
+          end: () => (window.innerWidth < 860 ? '+=170%' : '+=280%'), // shorter on phones
           scrub: 0.8,
           pin: '.ds-walk__stage',
           onUpdate: (self) => {
@@ -200,11 +208,7 @@ function Walkthrough({ cfg, navigate }) {
     <section className="ds-walk" ref={root} aria-label="From thread to wardrobe">
       <div className="ds-walk__stage ds-wrap">
         <div>
-          <p className="ds-eyebrow" style={{ margin: 0 }}>
-            <KolamMark size={26} className="is-in" />
-            <span>{cfg.kicker}</span>
-          </p>
-          <h2 className="ds-h2" style={{ marginTop: 8 }}>
+          <h2 className="ds-h2">
             {cfg.title} <span className="ds-script">{cfg.script}</span>
           </h2>
           <ol className="ds-walk__steps">

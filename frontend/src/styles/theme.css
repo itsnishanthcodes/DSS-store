@@ -360,3 +360,13 @@ html[data-theme='mono'] .ds-btn { border-radius: 0; }
   .ds-reveal, .ds-split-line > span { opacity: 1 !important; transform: none !important; transition: none !important; }
   .ds-curtain, .ds-curtain__logo { display: none; }
 }
+
+/* Phone buy bar on the product page (shown once the main button scrolls away) */
+.ds-buybar { position: fixed; left: 10px; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 39; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 999px; background: color-mix(in srgb, var(--ds-bg) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 14px 40px -14px rgba(27, 12, 12, 0.45), inset 0 0 0 1px var(--ds-line); transform: translateY(140%); opacity: 0; transition: transform 0.45s var(--ds-ease), opacity 0.3s ease; pointer-events: none; }
+.ds-buybar.is-on { transform: none; opacity: 1; pointer-events: auto; }
+.ds-buybar__info { flex: 1; min-width: 0; line-height: 1.25; }
+.ds-buybar__info b { display: block; font-family: var(--ds-font-display); font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ds-ink); }
+.ds-buybar__info span { display: flex; gap: 10px; font-size: 13px; font-weight: 800; color: var(--ds-ink); }
+.ds-buybar__info small { font-size: 12px; font-weight: 600; color: var(--ds-mute); }
+.ds-buybar button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ds-ink); color: var(--ds-bg); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.ds-buybar button.is-added { background: #047857; color: #fff; }

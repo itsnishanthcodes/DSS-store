@@ -196,7 +196,7 @@ export default function CollectionPage({ collectionSlug = 'all' }) {
     </PageHeader>
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
       {/* Department chips */}
-      <div className="flex gap-2 flex-wrap pt-4 pb-1">
+      <div className="flex gap-2 overflow-x-auto sm:flex-wrap pt-4 pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 [scrollbar-width:none] [&>button]:shrink-0">
         {[{ id: 'all', name: 'All departments' }, ...DEPARTMENTS].map((d) => (
           <button
             type="button"

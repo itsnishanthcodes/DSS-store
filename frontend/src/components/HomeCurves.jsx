@@ -37,8 +37,12 @@ export function SignatureRing({ cfg, items, navigate }) {
   const n = cards.length;
   const step = 360 / Math.max(1, n);
 
-  // shared motion state, written by scroll, drag and buttons, read by one rAF loop
-  const m = useRef({ scroll: 0, drag: 0, target: 0, shown: 0, raf: 0, radius: 600 });
+  // One rAF loop owns the ring's angle. Increasing the angle moves the front
+  // cards to the left. It is the sum of:
+  //   auto   - a slow continuous drift, eased to a stop while hovered or held
+  //   scroll - a little extra turn as the section crosses the screen
+  //   drag   - finger or mouse drags, so the ring follows the swipe
+  const m = useRef({ auto: 0, speed: 0, scroll: 0, drag: 0, shown: null, raf: 0, radius: 600, last: 0, hold: false, seen: false });
 
   useEffect(() => {
     const el = stage.current;
@@ -47,103 +51,156 @@ export function SignatureRing({ cfg, items, navigate }) {
     const st = m.current;
     const nodes = [...r.children];
     const still = reduced();
+    const SPEED = 5.5; // degrees per second when drifting
+    let resumeT = 0;
 
-    const measure = () => {
-      const card = nodes[0]?.offsetWidth || 260;
-      const gap = card * 0.16;
-      st.radius = (card + gap) / (2 * Math.tan(Math.PI / n));
-      r.style.setProperty('--r', `${st.radius.toFixed(1)}px`);
-      kick();
-    };
+    const target = () => st.auto + st.scroll + st.drag;
 
-    const paint = () => {
+    const paint = (now) => {
       st.raf = 0;
-      st.shown += (st.target - st.shown) * 0.12;
-      if (Math.abs(st.target - st.shown) < 0.01) st.shown = st.target;
-      r.style.setProperty('--turn', `${st.shown.toFixed(3)}deg`);
+      const dt = st.last ? Math.min(0.05, (now - st.last) / 1000) : 0;
+      st.last = now;
+      // ease the drift speed toward its goal, so pausing and resuming glide
+      const goal = still || st.hold || !st.seen || document.hidden ? 0 : SPEED;
+      st.speed += (goal - st.speed) * Math.min(1, dt * 3);
+      if (Math.abs(st.speed) < 0.01 && goal === 0) st.speed = 0;
+      st.auto += st.speed * dt;
+      const t = target();
+      if (st.shown == null) st.shown = t;
+      st.shown += (t - st.shown) * Math.min(1, dt * 9 || 1);
+      if (Math.abs(t - st.shown) < 0.005) st.shown = t;
+      r.style.setProperty('--turn', `${(-st.shown).toFixed(3)}deg`); // CSS rotateY turns the other way
       // fade and disable the cards that swing round behind the viewer
       let best = 0;
       let bestA = 999;
       nodes.forEach((node, i) => {
-        const a = (((i * step + st.shown) % 360) + 540) % 360 - 180;
-        const abs = Math.abs(a);
-        const vis = abs < 78;
-        node.style.opacity = vis ? String(Math.min(1, (78 - abs) / 18)) : '0';
-        node.style.visibility = vis ? 'visible' : 'hidden';
-        if (abs < bestA) {
-          bestA = abs;
+        const a = Math.abs(((((i * step - st.shown) % 360) + 540) % 360) - 180);
+        const vis = a < 78;
+        const o = vis ? Math.min(1, (78 - a) / 18).toFixed(2) : '0';
+        if (node.style.opacity !== o) node.style.opacity = o;
+        const v = vis ? 'visible' : 'hidden';
+        if (node.style.visibility !== v) node.style.visibility = v;
+        if (a < bestA) {
+          bestA = a;
           best = i;
         }
       });
       setFocus((f) => (f === best ? f : best));
-      if (st.shown !== st.target) st.raf = requestAnimationFrame(paint);
+      // keep running while drifting or catching up; sleep otherwise
+      if (goal !== 0 || st.speed !== 0 || st.shown !== t) st.raf = requestAnimationFrame(paint);
+      else st.last = 0;
     };
-    function kick() {
-      st.target = -(st.scroll + st.drag);
+    const kick = () => {
       if (!st.raf) st.raf = requestAnimationFrame(paint);
-    }
+    };
 
-    // page scroll turns the ring while the section crosses the screen
-    const onScroll = () => {
-      if (still) return;
-      const b = el.getBoundingClientRect();
-      const p = (window.innerHeight - b.top) / (window.innerHeight + b.height);
-      st.scroll = Math.max(0, Math.min(1, p)) * step * 4;
+    const measure = () => {
+      const card = nodes[0]?.offsetWidth || 260;
+      st.radius = (card * 1.16) / (2 * Math.tan(Math.PI / n));
+      r.style.setProperty('--r', `${st.radius.toFixed(1)}px`);
       kick();
     };
 
-    // drag to turn
+    const onScroll = () => {
+      if (still || !st.seen) return;
+      const b = el.getBoundingClientRect();
+      const p = (window.innerHeight - b.top) / (window.innerHeight + b.height);
+      st.scroll = Math.max(0, Math.min(1, p)) * step * 3;
+      kick();
+    };
+
+    // only animate while the ring is on screen
+    const io = new IntersectionObserver(([e]) => {
+      st.seen = e.isIntersecting;
+      kick();
+    });
+    io.observe(el);
+    const onVis = () => kick();
+    document.addEventListener('visibilitychange', onVis);
+
+    // hover pauses (mouse), touching pauses and resumes shortly after
+    const pause = (on) => {
+      clearTimeout(resumeT);
+      st.hold = on;
+      kick();
+    };
+    const onEnter = (e) => e.pointerType === 'mouse' && pause(true);
+    const onLeave = (e) => e.pointerType === 'mouse' && !down && pause(false);
+
+    // drag: the ring follows the pointer, in the same direction as the swipe
     let down = null;
     const onDown = (e) => {
-      down = { x: e.clientX, drag: st.drag, moved: false };
+      down = { x: e.clientX, y: e.clientY, drag: st.drag, moved: false, type: e.pointerType };
+      pause(true);
     };
     const onMove = (e) => {
       if (!down) return;
       const dx = e.clientX - down.x;
-      if (Math.abs(dx) > 6 && !down.moved) {
+      if (!down.moved) {
+        if (Math.abs(dx) < 6) return;
+        // a mostly vertical touch is a page scroll, not a turn
+        if (down.type !== 'mouse' && Math.abs(e.clientY - down.y) > Math.abs(dx)) {
+          down = null;
+          pause(false);
+          return;
+        }
         down.moved = true;
-        el.setPointerCapture?.(e.pointerId);
       }
-      if (down.moved) {
-        st.drag = down.drag - (dx / Math.max(1, st.radius)) * (180 / Math.PI);
-        kick();
-      }
+      // keep the card under the finger: arc length / radius, in degrees
+      st.drag = down.drag - (dx / Math.max(1, st.radius)) * (180 / Math.PI) * 0.85;
+      kick();
     };
-    const onUp = () => {
-      if (down?.moved) {
-        // settle on the nearest card
-        const total = st.scroll + st.drag;
-        st.drag += Math.round(total / step) * step - total;
-        kick();
+    const onUp = (e) => {
+      if (!down) return;
+      if (down.moved) {
         el.dataset.dragged = '1';
         setTimeout(() => delete el.dataset.dragged, 0);
       }
+      const wasMouse = down.type === 'mouse';
       down = null;
+      if (wasMouse && el.matches(':hover')) return; // still hovering: stay paused
+      clearTimeout(resumeT);
+      resumeT = setTimeout(() => pause(false), wasMouse ? 0 : 1600);
+      if (e?.type === 'pointercancel') pause(false);
     };
 
     st.nudge = (dir) => {
-      const total = st.scroll + st.drag;
+      // settle the next card dead centre
+      const total = target();
       st.drag += Math.round(total / step) * step - total + dir * step;
       kick();
     };
 
     measure();
     onScroll();
-    st.shown = st.target;
-    paint();
+    kick();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     window.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('pointerenter', onEnter);
+    el.addEventListener('pointerleave', onLeave);
     el.addEventListener('pointerdown', onDown);
+    // keyboard users get a still ring while it has focus
+    const onFocusIn = () => pause(true);
+    const onFocusOut = () => pause(false);
+    el.addEventListener('focusin', onFocusIn);
+    el.addEventListener('focusout', onFocusOut);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     return () => {
       cancelAnimationFrame(st.raf);
       st.raf = 0;
+      clearTimeout(resumeT);
+      io.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('scroll', onScroll);
+      el.removeEventListener('pointerenter', onEnter);
+      el.removeEventListener('pointerleave', onLeave);
       el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('focusin', onFocusIn);
+      el.removeEventListener('focusout', onFocusOut);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
@@ -172,7 +229,7 @@ export function SignatureRing({ cfg, items, navigate }) {
         className="ds-ring"
         ref={stage}
         tabIndex={0}
-        aria-label="Signature pieces. Drag or use the arrow keys to turn."
+        aria-label="Signature pieces, slowly turning. Drag, swipe or use the arrow keys to turn."
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') nudge(1);
           if (e.key === 'ArrowLeft') nudge(-1);

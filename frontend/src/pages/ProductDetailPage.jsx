@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TempleBorder, KolamMark } from '../components/Heritage';
 import { weaveFor } from '../lib/heritage';
 import { 
@@ -41,6 +41,28 @@ export default function ProductDetailPage({ productHandle }) {
   const [selectedSize, setSelectedSize] = useState(product?.sizes?.[0] || 'M');
   const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
   const [openAccordion, setOpenAccordion] = useState('desc');
+
+  // Phones: once the main "Add to Bag" button scrolls away, keep a slim buy
+  // bar above the bottom navigation so shoppers never have to scroll back.
+  const ctaRef = useRef(null);
+  const [showBuyBar, setShowBuyBar] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = ctaRef.current;
+      setShowBuyBar(!!el && el.getBoundingClientRect().bottom < 0);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [product?.id]);
 
   // Multi-color & Variant derivation
   const activeColor = selectedColor || product?.colors?.[0] || null;
@@ -438,7 +460,7 @@ export default function ProductDetailPage({ productHandle }) {
           </div>
 
           {/* Action CTAs with Curvy Rounded-full Buttons */}
-          <div className="space-y-3 pt-2">
+          <div className="space-y-3 pt-2" ref={ctaRef}>
             {isCurrentSelectionOutOfStock ? (
               <div className="w-full py-4 px-6 bg-neutral-100 text-red-600 font-black text-xs sm:text-sm uppercase tracking-wider rounded-full text-center border-2 border-red-200 shadow-sm flex items-center justify-center gap-2">
                 <span>Sold Out in {activeColor ? `${activeColor} (${selectedSize})` : selectedSize}</span>
@@ -859,6 +881,21 @@ export default function ProductDetailPage({ productHandle }) {
         </div>
       )}
       </div>
+      {!isCurrentSelectionOutOfStock && (
+        <div className={`ds-buybar lg:hidden ${showBuyBar ? 'is-on' : ''}`} aria-hidden={!showBuyBar}>
+          <div className="ds-buybar__info">
+            <b>{product.title}</b>
+            <span>
+              ₹{Number(product.price).toLocaleString('en-IN')}
+              {selectedSize && <small>Size {selectedSize}</small>}
+            </span>
+          </div>
+          <button type="button" onClick={handleAddToCart} tabIndex={showBuyBar ? 0 : -1} className={addedSuccess ? 'is-added' : ''}>
+            {addedSuccess ? <CheckCircle2 className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
+            <span>{addedSuccess ? 'Added' : 'Add to bag'}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

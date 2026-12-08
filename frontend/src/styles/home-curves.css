@@ -22,13 +22,12 @@
 /* the curved floor the pieces stand on */
 .ds-ring__floor {
   position: absolute;
-  left: -20%;
-  right: -20%;
-  bottom: 0;
-  height: 58%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ds-surface) 100%, transparent), var(--ds-bg));
-  -webkit-mask-image: radial-gradient(ellipse 52% 120% at 50% -62%, transparent 70%, #000 70.4%);
-  mask-image: radial-gradient(ellipse 52% 120% at 50% -62%, transparent 70%, #000 70.4%);
+  left: 8%;
+  right: 8%;
+  bottom: 6%;
+  height: 34%;
+  background: radial-gradient(ellipse 50% 36% at 50% 50%, color-mix(in srgb, var(--ds-ink) 12%, transparent), transparent 72%);
+  pointer-events: none;
 }
 .ds-ring__spin {
   position: absolute;
@@ -173,7 +172,7 @@
 
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
-  .ds-ring { --card-w: min(56vw, 230px); --near: 90px; perspective: 700px; }
+  .ds-ring { --card-w: min(42vw, 200px); --near: 40px; perspective: 620px; height: calc(var(--card-h) + 90px); }
   .ds-arches { justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; --w: 40vw; --lift: 0px; padding-bottom: 20px; }
   .ds-arches::-webkit-scrollbar { display: none; }
   .ds-catarch { scroll-snap-align: center; transform: none; }
