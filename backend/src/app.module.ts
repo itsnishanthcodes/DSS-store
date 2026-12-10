@@ -16,6 +16,7 @@ import { AdminModule } from './modules/admin/admin.module';
 import { CmsModule } from './modules/cms/cms.module';
 import { CustomerModule } from './modules/customer/customer.module';
 import { JobsModule } from './modules/jobs/jobs.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { SecurityHeadersMiddleware } from './common/middleware/security-headers.middleware';
 import { RateLimiterMiddleware } from './common/middleware/rate-limiter.middleware';
 
@@ -39,6 +40,7 @@ import { RateLimiterMiddleware } from './common/middleware/rate-limiter.middlewa
     CmsModule,
     CustomerModule,
     JobsModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -44,6 +44,12 @@ export class RateLimiterMiddleware implements NestMiddleware {
       return { name: 'sensitive', limit: 20, windowSeconds: 60 };
     }
 
+    // Storefront analytics beacons (page views, add-to-cart). Enough for normal browsing,
+    // tight enough that one IP can't flood the counts.
+    if (method === 'POST' && (path.endsWith('/analytics/visit') || path.endsWith('/analytics/cart-add'))) {
+      return { name: 'analytics', limit: 60, windowSeconds: 60 };
+    }
+
     // Placing orders
     if ((method === 'POST' || method === 'PUT') && (path.endsWith('/orders') || path.includes('/cart/checkout'))) {
       return { name: 'checkout', limit: 20, windowSeconds: 60 };
