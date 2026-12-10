@@ -51,3 +51,14 @@ _backup_before_dss_redesign/
 _claude_transfer/
 backend/uploads/
 backend/storage/
+
+# Walkthrough working files: the site only uses walk.json with frames-d/ and frames-m/
+frontend/public/assets/shop-walk/ai-frames/
+frontend/public/assets/shop-walk/frames/
+frontend/public/assets/shop-walk/frames-dm.tar
+frontend/public/assets/shop-walk/d-*.webp
+frontend/public/assets/shop-walk/m-*.webp
+frontend/public/assets/shop-walk/walk-*.webp
+frontend/public/assets/shop-walk/walk-photos.json
+frontend/public/assets/shop-walk/walk.new.json
+frontend/public/intro-silk.svg
