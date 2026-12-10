@@ -322,9 +322,8 @@ export function ShopProvider({ children }) {
         (item) => item.productId === product.id && item.size === size && item.color === selectedColor
       );
       if (existingIndex > -1) {
-        const next = [...prev];
-        next[existingIndex].quantity += quantity;
-        return next;
+        // New object, not +=: StrictMode runs updaters twice and would double the quantity.
+        return prev.map((item, i) => (i === existingIndex ? { ...item, quantity: item.quantity + quantity } : item));
       }
       return [
         ...prev,
