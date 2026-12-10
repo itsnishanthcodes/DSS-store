@@ -9,6 +9,7 @@ import CartToast from './components/CartToast';
 import SareeIntro, { INTRO_SESSION_KEY } from './components/SareeIntro';
 import { ThemeProvider } from './context/ThemeContext';
 import useRevealOnScroll from './lib/useRevealOnScroll';
+import { trackPageView } from './lib/shopPulse';
 
 import HomePage from './pages/HomePage';
 
@@ -98,6 +99,11 @@ function MainContent() {
   useEffect(() => {
     prefetchCommonRoutes();
   }, []);
+
+  // Count a storefront page view on load and on every in-app navigation (not the admin panel).
+  useEffect(() => {
+    if (currentView.page !== 'admin') trackPageView();
+  }, [currentView.page, currentView.param]);
 
   useRevealOnScroll(currentView);
 

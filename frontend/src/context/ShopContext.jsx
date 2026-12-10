@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_BASE } from '../config/api';
+import { trackCartAdd } from '../lib/shopPulse';
 import { addToBagEffect } from '../lib/genie';
 // The demo catalogue (../data/seedCatalog) is imported dynamically, and only in development
 // or with VITE_DEMO_CATALOG=true, so it never ships in the production bundle.
@@ -317,6 +318,7 @@ export function ShopProvider({ children }) {
   // Cart actions
   // `effect` = { from: <img>, anchor: <button> } plays the fly-into-bag animation; false skips it.
   const addToCart = (product, size = 'M', quantity = 1, color = null, effect = {}) => {
+    trackCartAdd(product, size, quantity);
     if (effect) addToBagEffect({ ...effect, units: quantity, title: product.title });
     setCart((prev) => {
       const selectedColor = color || (product.colors?.[0] || null);

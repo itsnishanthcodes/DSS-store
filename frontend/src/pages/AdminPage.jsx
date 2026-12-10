@@ -152,6 +152,8 @@ export default function AdminPage() {
 
   // Data states
   const [analytics, setAnalytics] = useState(null);
+  const [traffic, setTraffic] = useState(null);
+  const [trafficDays, setTrafficDays] = useState(30);
   const [orders, setOrders] = useState([]);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -312,7 +314,7 @@ export default function AdminPage() {
       return;
     }
     fetchDashboardData();
-  }, [token, activeTab]);
+  }, [token, activeTab, trafficDays]);
 
   // Load pre-generated banners library
   useEffect(() => {
@@ -475,6 +477,9 @@ export default function AdminPage() {
         ]);
         if (res.ok) setAnalytics(await res.json());
         if (invRes && invRes.ok) setInventoryOverview(await invRes.json());
+      } else if (activeTab === 'traffic') {
+        const res = await fetch(`${API_BASE}/admin/traffic?days=${trafficDays}`, { headers });
+        if (res.ok) setTraffic(await res.json());
       } else if (activeTab === 'orders') {
         const [oRes, sRes] = await Promise.all([
           fetch(`${API_BASE}/admin/orders`, { headers }),
@@ -1657,6 +1662,12 @@ export default function AdminPage() {
       badge: null,
     },
     {
+      id: 'traffic',
+      label: 'Traffic',
+      icon: Eye,
+      badge: null,
+    },
+    {
       id: 'orders',
       label: 'Orders',
       icon: ShoppingCart,
@@ -2043,6 +2054,184 @@ export default function AdminPage() {
 
         {/* Tab Content Container */}
         <div className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8">
+        {/* TAB: SITE TRAFFIC (daily visitors + add-to-carts) */}
+        {activeTab === 'traffic' && (
+          <div className="space-y-8 animate-fadeIn">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h3 className="text-xl font-black text-neutral-900 tracking-tight flex items-center gap-2">
+                  <Eye className="w-5 h-5 text-neutral-800" />
+                  <span>Site Traffic & Add-to-Carts</span>
+                </h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Unique visitors per day and how often each product is added to cart
+                  {traffic?.range?.timeZone ? ` (days in ${traffic.range.timeZone})` : ''}. No IPs are stored.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex bg-neutral-100 rounded-full p-1" role="group" aria-label="Date range">
+                  {[7, 30, 90].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setTrafficDays(d)}
+                      aria-pressed={trafficDays === d}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                        trafficDays === d ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-900'
+                      }`}
+                    >
+                      {d} days
+                    </button>
+                  ))}
+                </div>
+                <button
+                  onClick={fetchDashboardData}
+                  disabled={loadingData}
+                  className="px-4 py-2 bg-neutral-900 text-white rounded-full text-xs font-bold hover:bg-black transition-colors flex items-center gap-2 shadow-xs active:scale-95 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+
+            {!traffic && (
+              <div className="bg-white p-8 rounded-3xl border border-neutral-200 text-sm text-neutral-500">
+                {loadingData ? 'Loading traffic…' : 'No traffic data loaded yet.'}
+              </div>
+            )}
+
+            {traffic && !traffic.trackingAvailable && (
+              <div className="bg-amber-50 border border-amber-200 text-amber-900 p-4 rounded-2xl text-xs font-medium flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                <span>
+                  Traffic tracking isn't recording yet. Run the Supabase migration
+                  <code className="mx-1 px-1 bg-amber-100 rounded">014_site_analytics.sql</code>
+                  and make sure the API is connected to the database.
+                </span>
+              </div>
+            )}
+
+            {traffic && (
+              <>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { label: 'Visitors today', value: traffic.today?.visitors ?? 0, sub: `${traffic.today?.pageViews ?? 0} page views` },
+                    { label: 'New visitors today', value: traffic.today?.newVisitors ?? 0, sub: 'First visit ever' },
+                    { label: `Unique visitors (${traffic.range?.days ?? trafficDays}d)`, value: traffic.totals?.visitors ?? 0, sub: `${traffic.totals?.newVisitors ?? 0} new` },
+                    { label: `Add-to-carts (${traffic.range?.days ?? trafficDays}d)`, value: traffic.totals?.cartAdds ?? 0, sub: `${traffic.totals?.cartUnits ?? 0} units` },
+                  ].map((tile) => (
+                    <div key={tile.label} className="bg-white p-5 sm:p-6 rounded-3xl border border-neutral-200 shadow-sm">
+                      <p className="text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-wider">{tile.label}</p>
+                      <h3 className="text-2xl font-black text-neutral-900 mt-1">{Number(tile.value).toLocaleString()}</h3>
+                      <p className="text-[10px] text-neutral-500 font-medium mt-1.5">{tile.sub}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Daily unique visitors bar chart (single series, hover for details) */}
+                {(() => {
+                  const daily = traffic.daily || [];
+                  const max = Math.max(1, ...daily.map((d) => d.visitors));
+                  return (
+                    <div className="bg-white p-5 sm:p-6 rounded-3xl border border-neutral-200 shadow-sm">
+                      <div className="flex items-baseline justify-between mb-4">
+                        <h4 className="text-sm font-black text-neutral-900">Unique visitors per day</h4>
+                        <span className="text-[10px] font-bold text-neutral-400">Peak {max.toLocaleString()}</span>
+                      </div>
+                      <div className="relative h-44 flex items-end gap-[2px] border-b border-neutral-200" role="img" aria-label="Unique visitors per day">
+                        {daily.map((d) => (
+                          <div key={d.date} className="group relative flex-1 h-full flex items-end cursor-default">
+                            <div
+                              className="w-full rounded-t-[4px] bg-neutral-800 group-hover:bg-black transition-colors"
+                              style={{ height: `${d.visitors > 0 ? Math.max(2, (d.visitors / max) * 100) : 0}%` }}
+                            />
+                            <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10 whitespace-nowrap bg-neutral-900 text-white text-[10px] font-medium px-2.5 py-1.5 rounded-lg shadow-lg">
+                              <div className="font-black">{d.date}</div>
+                              <div>{d.visitors} visitors · {d.newVisitors} new</div>
+                              <div>{d.pageViews} page views · {d.cartAdds} add-to-carts</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex justify-between text-[10px] text-neutral-400 font-medium mt-1.5">
+                        <span>{daily[0]?.date}</span>
+                        <span>{daily[daily.length - 1]?.date}</span>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Top products by add-to-cart */}
+                  <div className="bg-white rounded-3xl border border-neutral-200 shadow-sm overflow-hidden">
+                    <div className="px-5 sm:px-6 py-4 border-b border-neutral-100">
+                      <h4 className="text-sm font-black text-neutral-900">Add-to-carts by product</h4>
+                    </div>
+                    <div className="overflow-x-auto max-h-[480px]">
+                      <table className="w-full text-xs">
+                        <thead className="bg-neutral-50 text-neutral-500 uppercase text-[10px] tracking-wider sticky top-0">
+                          <tr>
+                            <th className="text-left px-5 py-2.5 font-bold">Product</th>
+                            <th className="text-right px-3 py-2.5 font-bold">Adds</th>
+                            <th className="text-right px-3 py-2.5 font-bold">Units</th>
+                            <th className="text-right px-5 py-2.5 font-bold">Shoppers</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100">
+                          {(traffic.products || []).length === 0 && (
+                            <tr>
+                              <td colSpan={4} className="px-5 py-6 text-center text-neutral-400">No add-to-carts in this range yet.</td>
+                            </tr>
+                          )}
+                          {(traffic.products || []).map((p) => (
+                            <tr key={p.productId} className="hover:bg-neutral-50">
+                              <td className="px-5 py-2.5 font-semibold text-neutral-900">{p.title}</td>
+                              <td className="px-3 py-2.5 text-right font-black text-neutral-900">{p.adds}</td>
+                              <td className="px-3 py-2.5 text-right text-neutral-600">{p.units}</td>
+                              <td className="px-5 py-2.5 text-right text-neutral-600">{p.shoppers}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Daily table (also the accessible view of the chart) */}
+                  <div className="bg-white rounded-3xl border border-neutral-200 shadow-sm overflow-hidden">
+                    <div className="px-5 sm:px-6 py-4 border-b border-neutral-100">
+                      <h4 className="text-sm font-black text-neutral-900">Day by day</h4>
+                    </div>
+                    <div className="overflow-x-auto max-h-[480px]">
+                      <table className="w-full text-xs">
+                        <thead className="bg-neutral-50 text-neutral-500 uppercase text-[10px] tracking-wider sticky top-0">
+                          <tr>
+                            <th className="text-left px-5 py-2.5 font-bold">Date</th>
+                            <th className="text-right px-3 py-2.5 font-bold">Visitors</th>
+                            <th className="text-right px-3 py-2.5 font-bold">New</th>
+                            <th className="text-right px-3 py-2.5 font-bold">Views</th>
+                            <th className="text-right px-5 py-2.5 font-bold">Cart adds</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-neutral-100">
+                          {[...(traffic.daily || [])].reverse().map((d) => (
+                            <tr key={d.date} className="hover:bg-neutral-50">
+                              <td className="px-5 py-2.5 font-semibold text-neutral-900">{d.date}</td>
+                              <td className="px-3 py-2.5 text-right font-black text-neutral-900">{d.visitors}</td>
+                              <td className="px-3 py-2.5 text-right text-neutral-600">{d.newVisitors}</td>
+                              <td className="px-3 py-2.5 text-right text-neutral-600">{d.pageViews}</td>
+                              <td className="px-5 py-2.5 text-right text-neutral-600">{d.cartAdds}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {/* TAB 1: REVENUE & ANALYTICS */}
         {activeTab === 'analytics' && analytics && (
           <div className="space-y-8 animate-fadeIn">
