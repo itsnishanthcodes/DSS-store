@@ -3,7 +3,7 @@
 # prompted for on first deploy and never stored in git; fill them in the service's Environment tab.
 services:
   - type: web
-    name: dss-textiles-api
+    name: dss-store # must match the live service; it sets the .onrender.com address
     runtime: node
     plan: starter # 'free' works but sleeps after 15 min idle (slow first load, missed Razorpay webhooks)
     region: singapore # closest Render region to India and to a Supabase/Upstash ap-south-1 / ap-southeast-1 database
@@ -44,6 +44,10 @@ services:
         generateValue: true
       - key: INTERNAL_API_SECRET
         generateValue: true
+      - key: ANALYTICS_SALT # hashes visitor ids; changing it makes every visitor count as new
+        generateValue: true
+      - key: ANALYTICS_TIMEZONE
+        value: Asia/Kolkata
 
       # Supabase
       - key: DATABASE_URL # transaction pooler, port 6543
