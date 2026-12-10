@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect } from 'react';
 import {
   ShieldCheck,
   Package,
@@ -50,6 +50,14 @@ import { useShop } from '../context/ShopContext';
 import { PREDEFINED_PARENT_CATEGORIES } from '../constants/categories';
 import { API_BASE } from '../config/api';
 import { buildUploadForm } from '../lib/imageUpload';
+import {
+  ADMIN_TOKEN_KEY,
+  ADMIN_USER_KEY,
+  getTokenExpiry,
+  isTokenExpired,
+  clearAdminSession,
+  installAdminUnauthorizedHandler,
+} from '../lib/adminSession';
 import BannerStudio from '../components/BannerStudio';
 import HomeStudio from '../components/HomeStudio';
 import DeptBannersManager from '../components/DeptBannersManager';
@@ -95,10 +103,19 @@ export default function AdminPage() {
   const { refreshCatalog } = useShop();
 
   // Auth state
-  const [token, setToken] = useState(() => localStorage.getItem('dss_admin_token') || '');
+  // A stored token that has already expired is dropped on load, so the login card shows straight away.
+  const [token, setToken] = useState(() => {
+    const saved = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    if (saved && isTokenExpired(saved)) {
+      clearAdminSession();
+      return '';
+    }
+    return saved;
+  });
   const [adminUser, setAdminUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('dss_admin_user');
+      if (!localStorage.getItem(ADMIN_TOKEN_KEY)) return null;
+      const saved = localStorage.getItem(ADMIN_USER_KEY);
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -288,9 +305,13 @@ export default function AdminPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
-    if (token) {
-      fetchDashboardData();
+    if (!token) return;
+    // Check expiry on every tab switch before calling the API.
+    if (isTokenExpired(token)) {
+      handleSessionExpired();
+      return;
     }
+    fetchDashboardData();
   }, [token, activeTab]);
 
   // Load pre-generated banners library
@@ -378,8 +399,8 @@ export default function AdminPage() {
       const data = await res.json();
       setToken(data.token);
       setAdminUser(data.admin);
-      localStorage.setItem('dss_admin_token', data.token);
-      localStorage.setItem('dss_admin_user', JSON.stringify(data.admin));
+      localStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+      localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(data.admin));
       showToast('Welcome back to DSS Admin!');
     } catch (err) {
       setLoginError(err.message);
@@ -391,9 +412,56 @@ export default function AdminPage() {
   const handleLogout = () => {
     setToken('');
     setAdminUser(null);
-    localStorage.removeItem('dss_admin_token');
-    localStorage.removeItem('dss_admin_user');
+    clearAdminSession();
   };
+
+  // Session ended by the server or by the clock: sign out and show the login card with a note.
+  const handleSessionExpired = () => {
+    clearAdminSession();
+    setToken('');
+    setAdminUser(null);
+    setLoginError('Your session has expired. Please sign in again.');
+    setIsMobileSidebarOpen(false);
+  };
+
+  // Any 401 from an admin API call (dashboard, studios, editors) signs the admin out.
+  // Layout effect: it must be in place before the data-loading effects make their first call.
+  useLayoutEffect(() => {
+    if (!token) return undefined;
+    return installAdminUnauthorizedHandler(handleSessionExpired);
+  }, [token]);
+
+  // Sign out exactly when the token expires, and re-check when the tab regains focus
+  // (timers can be paused while a laptop sleeps) or another tab logs out.
+  useEffect(() => {
+    if (!token) return undefined;
+    const check = () => {
+      if (isTokenExpired(token)) handleSessionExpired();
+    };
+    check();
+    const exp = getTokenExpiry(token);
+    let timer;
+    if (exp) {
+      // setTimeout caps at ~24.8 days; longer waits are re-checked on focus.
+      const wait = Math.min(Math.max(exp - Date.now() - 5000, 0), 2 ** 31 - 1);
+      timer = setTimeout(check, wait);
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    const onStorage = (e) => {
+      if (e.key === ADMIN_TOKEN_KEY && !e.newValue) handleSessionExpired();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', check);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', check);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [token]);
 
   const fetchDashboardData = async () => {
     setLoadingData(true);

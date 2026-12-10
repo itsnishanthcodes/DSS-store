@@ -24,6 +24,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { API_BASE } from '../config/api';
+import { ADMIN_TOKEN_KEY } from '../lib/adminSession';
 import { buildUploadForm } from '../lib/imageUpload';
 
 export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSections = [] }) {
@@ -126,7 +127,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
   const handleDeployToHero = async (banner) => {
     setDeployingId(banner.filename);
     try {
-      const authToken = tokenProp || localStorage.getItem('dss_admin_token') || '';
+      const authToken = tokenProp || localStorage.getItem(ADMIN_TOKEN_KEY) || '';
       if (!authToken) {
         setDeployToast('Admin login required. Please sign in to the Admin Dashboard first.');
         setTimeout(() => setDeployToast(null), 4000);
@@ -232,7 +233,7 @@ export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSectio
     else setUploadingMobile(true);
 
     try {
-      const authToken = tokenProp || localStorage.getItem('dss_admin_token') || '';
+      const authToken = tokenProp || localStorage.getItem(ADMIN_TOKEN_KEY) || '';
       const formData = await buildUploadForm(file, 'banners');
 
       const res = await fetch(`${API_BASE}/admin/upload`, {
