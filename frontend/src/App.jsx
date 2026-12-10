@@ -5,6 +5,7 @@ import Footer from './components/Footer';
 import MobileNav from './components/MobileNav';
 import SearchModal from './components/SearchModal';
 import CartDrawer from './components/CartDrawer';
+import CartToast from './components/CartToast';
 import SareeIntro, { INTRO_SESSION_KEY } from './components/SareeIntro';
 import { ThemeProvider } from './context/ThemeContext';
 import useRevealOnScroll from './lib/useRevealOnScroll';
@@ -144,6 +145,7 @@ function MainContent() {
       <MobileNav />
       <SearchModal />
       <CartDrawer />
+      <CartToast />
     </div>
   );
 }

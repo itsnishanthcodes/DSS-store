@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Search, Heart, ShoppingBag, Menu, X, Truck } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { useTheme } from '../context/ThemeContext';
+import { useShownCartCount } from '../lib/genie';
 import { DEPARTMENTS, categoriesForDepartment, deptColor } from '../lib/departments';
 
 function ThemeSwatches({ className = 'ds-swatches' }) {
@@ -27,6 +28,7 @@ function ThemeSwatches({ className = 'ds-swatches' }) {
 export default function Header() {
   const { navigate, currentView, collections, storeInfo, totalCartCount, wishlist, setIsCartOpen, setIsSearchOpen } =
     useShop();
+  const shownCartCount = useShownCartCount(totalCartCount);
   const { theme, setTheme, themes } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -164,11 +166,11 @@ export default function Header() {
             <Heart />
             {wishlist.length > 0 && <span className="ds-badge">{wishlist.length}</span>}
           </button>
-          <button type="button" className="ds-icon-btn" aria-label="Bag" onClick={() => setIsCartOpen(true)}>
+          <button type="button" className="ds-icon-btn" aria-label="Bag" data-cart-target="header" onClick={() => setIsCartOpen(true)}>
             <ShoppingBag />
-            {totalCartCount > 0 && (
-              <span key={totalCartCount} className="ds-badge animate-cart-pop">
-                {totalCartCount}
+            {shownCartCount > 0 && (
+              <span key={shownCartCount} className="ds-badge animate-cart-pop">
+                {shownCartCount}
               </span>
             )}
           </button>

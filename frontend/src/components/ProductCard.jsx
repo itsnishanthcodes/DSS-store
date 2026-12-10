@@ -48,6 +48,14 @@ export default function ProductCard({ product }) {
     if (mediaRef.current) mediaRef.current.style.transform = '';
   };
 
+  const quickAdd = (e, size) => {
+    const media = mediaRef.current;
+    const alt = media?.querySelector('img.is-alt');
+    // Fly whichever photo the shopper is looking at (hover swaps to the second one).
+    const from = alt && Number(getComputedStyle(alt).opacity) > 0.5 ? alt : media?.querySelector('img.is-main');
+    addToCart(product, size, 1, null, { from, anchor: e.currentTarget });
+  };
+
   return (
     <article
       className="ds-card"
@@ -78,7 +86,7 @@ export default function ProductCard({ product }) {
           <div className="ds-card__quick" onClick={(e) => e.stopPropagation()}>
             <small>Quick add: pick a size</small>
             {sizes.map((s) => (
-              <button type="button" key={s} onClick={() => addToCart(product, s, 1)}>
+              <button type="button" key={s} onClick={(e) => quickAdd(e, s)}>
                 {s}
               </button>
             ))}

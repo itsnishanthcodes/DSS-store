@@ -46,6 +46,7 @@ export default function ProductDetailPage({ productHandle }) {
   // bar above the bottom navigation so shoppers never have to scroll back.
   const ctaRef = useRef(null);
   const swipeX = useRef(0);
+  const mainImageRef = useRef(null);
   const [showBuyBar, setShowBuyBar] = useState(false);
   useEffect(() => {
     let raf = 0;
@@ -187,14 +188,14 @@ export default function ProductDetailPage({ productHandle }) {
     (product?.specifications && Object.keys(product.specifications).length > 0)
   );
 
-  const handleAddToCart = () => {
-    addToCart(product, selectedSize, 1, selectedColor);
+  const handleAddToCart = (e) => {
+    addToCart(product, selectedSize, 1, selectedColor, { from: mainImageRef.current, anchor: e.currentTarget });
     setAddedSuccess(true);
     setTimeout(() => setAddedSuccess(false), 2000);
   };
 
   const handleBuyNow = () => {
-    addToCart(product, selectedSize, 1, selectedColor);
+    addToCart(product, selectedSize, 1, selectedColor, false); // goes straight to checkout
     navigate('checkout');
   };
 
@@ -302,6 +303,7 @@ export default function ProductDetailPage({ productHandle }) {
               }}
             >
               <img
+                ref={mainImageRef}
                 src={images[activeImageIndex]}
                 alt={product.title}
                 loading="eager"
