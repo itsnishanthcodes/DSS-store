@@ -16,12 +16,12 @@ Committed and pushed to `https://github.com/itsnishanthcodes/DSS-store`.
 
 ## Database migrations
 
-Neither Render nor Pages runs migrations. After pulling new files in `backend/supabase/migrations`, apply them yourself with the production connection string in `backend/.env`:
+Neither Render nor Pages runs migrations; apply new files in `backend/supabase/migrations` yourself.
 
-```bash
-cd backend
-npm run migrate
-```
+First run `SELECT name FROM _applied_migrations ORDER BY name;` in the Supabase SQL editor.
+
+- If it lists every earlier migration, `npm run migrate` in `backend/` (production connection string in `backend/.env`) applies only the new ones.
+- If the table is missing or incomplete, do **not** run `npm run migrate`: it would re-run the unlisted migrations against live data. Paste the new file into the SQL editor instead.
 
 `014_site_analytics.sql` is needed for the admin **Traffic** tab. Until it is applied the shop works normally but nothing is counted.
 

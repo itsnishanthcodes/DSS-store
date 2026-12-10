@@ -72,10 +72,10 @@ This operational runbook provides the standard operating procedures, architectur
 
 ### 3.1 Backend Deployment (e.g. Render / Railway / VPS)
 
-1. **Build & Migration Pipeline**:
-   Configure the deployment build command to compile TypeScript and run pending database migrations:
+1. **Build**:
+   Same as `render.yaml`. The build does not run database migrations; see "Database migrations" in `DEPLOY_CHECKLIST.md`.
    ```bash
-   npm --prefix backend run build && npm --prefix backend run migrate
+   npm ci --include=dev && npm run build   # in backend/
    ```
 2. **Start Command**:
    ```bash
