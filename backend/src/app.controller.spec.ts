@@ -33,7 +33,8 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return health status', () => {
-      const result = appController.getHealth();
+      // The mock returns a plain object, unlike the real async service.
+      const result = appController.getHealth() as any;
       expect(result).toHaveProperty('status', 'ok');
       expect(result).toHaveProperty('service', 'dss-textiles-backend');
       expect(result.connections.supabase).toBe('connected');

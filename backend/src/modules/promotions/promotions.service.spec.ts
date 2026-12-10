@@ -69,6 +69,7 @@ describe('PromotionsService (Unit)', () => {
           excludedProducts: [],
           eligiblePaymentMethods: [],
           newCustomerOnly: false,
+          perCustomerUsageLimit: 1,
           currentUsageCount: 0,
         },
       ];
@@ -111,6 +112,7 @@ describe('PromotionsService (Unit)', () => {
           excludedProducts: [],
           eligiblePaymentMethods: [],
           newCustomerOnly: false,
+          perCustomerUsageLimit: 1,
           currentUsageCount: 0,
         },
       ];
@@ -157,6 +159,7 @@ describe('PromotionsService (Unit)', () => {
           excludedProducts: [],
           eligiblePaymentMethods: [],
           newCustomerOnly: false,
+          perCustomerUsageLimit: 1,
           currentUsageCount: 0,
         },
       ];
@@ -200,6 +203,7 @@ describe('PromotionsService (Unit)', () => {
           excludedProducts: [],
           eligiblePaymentMethods: [],
           newCustomerOnly: false,
+          perCustomerUsageLimit: 1,
           currentUsageCount: 0,
         },
       ];
