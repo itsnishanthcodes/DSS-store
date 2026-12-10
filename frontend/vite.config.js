@@ -19,10 +19,9 @@ export default defineConfig({
       output: {
         // Long-lived vendor chunks: app deploys don't invalidate the cached React runtime,
         // and heavy libraries only load with the routes that use them.
-        advancedChunks: {
+        codeSplitting: {
           groups: [
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
-            { name: 'three', test: /node_modules[\\/]three[\\/]/, priority: 20 },
             { name: 'gsap', test: /node_modules[\\/]gsap[\\/]/, priority: 20 },
           ],
         },
@@ -31,9 +30,6 @@ export default defineConfig({
   },
   server: {
     host: true,
-    allowedHosts: [
-      '2407-2409-40f4-2018-bdaa-fdc2-ffec-c4bb-d848.ngrok-free.app',
-      '.ngrok-free.app',
-    ],
+    allowedHosts: ['.ngrok-free.app'],
   },
 });
