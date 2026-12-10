@@ -23,7 +23,7 @@ import {
   Upload,
   ChevronRight,
 } from 'lucide-react';
-import { API_BASE } from '../config/api';
+import { API_BASE } from '../config/api';
 import { buildUploadForm } from '../lib/imageUpload';
 
 export default function BannerStudio({ onDeployHero, token: tokenProp, cmsSections = [] }) {

@@ -48,7 +48,7 @@ import {
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { PREDEFINED_PARENT_CATEGORIES } from '../constants/categories';
-import { API_BASE } from '../config/api';
+import { API_BASE } from '../config/api';
 import { buildUploadForm } from '../lib/imageUpload';
 import BannerStudio from '../components/BannerStudio';
 import HomeStudio from '../components/HomeStudio';
